@@ -1,0 +1,27 @@
+# Runs ruff and the tests on every pull request, and on every push to main. The tests play on the
+# offline demo AI, so they need no API keys and cost nothing.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]  # the oldest one the game runs on, and the one in the installers
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check pictureplayoff tests
+      - run: python -m pytest

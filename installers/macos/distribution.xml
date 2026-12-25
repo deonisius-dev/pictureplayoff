@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the Mac installer looks and what it installs. installers/build.py fills in the version and names. -->
+<installer-gui-script minSpecVersion="2">
+    <title>PicturePlayoff</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <license file="license.txt" mime-type="text/plain"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <background file="background.tiff" mime-type="image/tiff" alignment="bottomleft" scaling="none"/>
+    <background-darkAqua file="background.tiff" mime-type="image/tiff" alignment="bottomleft" scaling="none"/>
+    <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <!-- For everyone on this Mac (/Applications) by default; "Install for me only" needs no administrator. -->
+    <domains enable_localSystem="true" enable_currentUserHome="true"/>
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="${MACOS_MINIMUM}"/>
+        </allowed-os-versions>
+    </volume-check>
+    <choices-outline>
+        <line choice="default">
+            <line choice="${PKG_ID}"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="${PKG_ID}" visible="false">
+        <pkg-ref id="${PKG_ID}"/>
+    </choice>
+    <pkg-ref id="${PKG_ID}" version="${VERSION}" onConclusion="none">${COMPONENT}</pkg-ref>
+    <!-- An update replaces the app: while it's open, the installer asks to close it, and offers to. -->
+    <pkg-ref id="${PKG_ID}">
+        <must-close>
+            <app id="${BUNDLE_ID}"/>
+        </must-close>
+    </pkg-ref>
+</installer-gui-script>

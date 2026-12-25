@@ -1,0 +1,8 @@
+{
+  "contract": 1,
+  "name": "My custom AI",
+  "local": false,
+  "jobs": {},
+  "secrets": [],
+  "options": {}
+}

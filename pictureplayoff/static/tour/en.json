@@ -1,0 +1,115 @@
+{
+  "topic": "The uninvited guest",
+  "chooser": "dracula",
+  "players": [
+    {
+      "id": "you",
+      "color": "#2FE0B8"
+    },
+    {
+      "id": "dracula",
+      "name": "Dracula",
+      "summary": "A handsome, nocturnal aristocrat blending seductive courtly elegance with dark wit and dangerous predatory allure.",
+      "color": "#FF5A5F",
+      "portrait": "en/dracula-face.jpg"
+    },
+    {
+      "id": "susan",
+      "name": "Susan",
+      "summary": "A bubbly lifestyle influencer known for immaculate daily routines, aesthetic feeds, and relentless brand sponsorships.",
+      "color": "#B57BFF",
+      "portrait": "en/susan-face.jpg"
+    },
+    {
+      "id": "salvador-dali",
+      "name": "Salvador Dali",
+      "summary": "Flamboyant Surrealist master known for melting clocks, eccentric showmanship, and hyper-realistic subconscious dreamscapes.",
+      "color": "#FF8A3D",
+      "portrait": "en/salvador-dali-face.jpg"
+    }
+  ],
+  "pictures": {
+    "dracula": {
+      "picture": "en/dracula.jpg",
+      "prompt": "A sleek, massive black wolf stands poised atop a polished mahogany banquet table in an opulent dining salon, delicately stepping between tall silver candelabras and crystal decanters of dark vintage wine. Fresh snow clings to its thick fur, dripping onto an antique damask runner amidst scattered pomegranates and crushed blackberries. A woman in an emerald velvet evening gown sits frozen at the head of the table, her gloved fingers trembling as an ornate glass chalice slips from her grasp. Behind them, French terrace doors stand wide open against a swirling midnight blizzard, letting frosty gusts billow the heavy crimson draperies and blow out flickering beeswax tapers.",
+      "why": "Is there anything quite as thrilling as a rupture in civilized decorum, my friends? We spend centuries perfecting our grand, choreographed affairs, only for the wild dark to step right across the silver and demand our attention. Such breathtaking audacity deserves a place at the table—and perhaps a vintage to match, wouldn't you agree?"
+    },
+    "susan": {
+      "picture": "en/susan.jpg",
+      "prompt": "On a sun-drenched outdoor patio filled with potted olive trees and dried pampas grass, two women in matching cream linen loungewear sit on floor cushions around a low wooden table, freezing in place. Sitting squarely in the center of their lavish brunch spread, a fluffy gray raccoon clutches a large half-eaten strawberry macaron between its paws, boldly making direct eye contact. One woman has both hands pressed to her cheeks in wide-eyed, gasping shock, while the other woman reflexively holds up a beige-cased smartphone to film the intruder. Overturned ceramic cups spill iced matcha across an elaborate grazing board of fresh figs, artisanal cheeses, and edible flowers arranged upon a neutral-toned woven rug.",
+      "why": "Okay you guys, literally picture this: you set up the absolute most pristine, aesthetically gorgeous outdoor grazing board for content, and mother nature sends a chaotic VIP! I just had to capture that sheer, relatable panic when an unexpected visitor completely steals your spotlight—and your artisanal snacks. It's giving viral blooper reel realness, honestly!"
+    },
+    "salvador-dali": {
+      "picture": "en/salvador-dali.jpg",
+      "prompt": "In a grand, high-ceilinged dining room flooded with brilliant midday sunlight, an immense bioluminescent anglerfish floats serenely in mid-air directly above a mahogany banquet table set with polished silver and crystal flutes. An embroidered linen napkin is tied neatly around the sea creature’s thick neck, and its glowing dorsal lure hangs illuminated inches above a platter of glistening figs and pomegranates. Terrified aristocratic diners in stiff Victorian tuxedos and high-collared silk dresses press themselves flat against their tall velvet chairs, watches slipping from frozen fingers as fine red wine spills across the lace tablecloth. Translucent schools of tiny silver sardines drift casually through the atmospheric air of the room, weaving between heavy bronze candelabras and floating into the open fireplace.",
+      "why": "True genius recognizes that the most terrifying intruder is never a scoundrel at the door, but the sudden, impossible eruption of the abyssal subconscious into polite society! This monumental, luminous beast arrives unannounced, demanding tea and terror with supreme aristocratic poise. One must always welcome the monstrous delirium when it crashes such suffocatingly civilized mediocrity!"
+    }
+  },
+  "options": [
+    {
+      "id": "polar-bear",
+      "prompt": "A polar bear wanders into a grand hotel's dessert buffet and licks the ice swan sculpture",
+      "picture": "pictures/polar-bear.jpg"
+    },
+    {
+      "id": "giraffe",
+      "prompt": "A giraffe leans through the window of a fancy restaurant and nibbles the flowers off the birthday cake",
+      "picture": "pictures/giraffe.jpg"
+    },
+    {
+      "id": "ostrich",
+      "prompt": "An ostrich in a feathered hat sneaks into a fancy Paris tea room and gulps down the macarons",
+      "picture": "pictures/ostrich.jpg"
+    }
+  ],
+  "ballot": [
+    "salvador-dali",
+    "you",
+    "dracula",
+    "susan"
+  ],
+  "votes": {
+    "polar-bear": {
+      "dracula": {
+        "for": "salvador-dali",
+        "text": "Such magnificent fangs and immaculate table manners. There is an exquisite art to terrifying high society before the first course."
+      },
+      "susan": {
+        "for": "you",
+        "text": "OMG literally obsessed! The macaron towers, the aesthetic ballroom, and that polar bear? Total viral TikTok moment, dying! 🍰✨"
+      },
+      "salvador-dali": {
+        "for": "you",
+        "text": "A majestic arctic titan sensuously tasting a frozen swan amidst suffocating bourgeois pastry! Sublime, delicious, delirious perfection!"
+      }
+    },
+    "giraffe": {
+      "dracula": {
+        "for": "salvador-dali",
+        "text": "An abyssal beast with immaculate dinner manners and lovely spilled crimson? Truly, an unexpected dinner guest after my own heart."
+      },
+      "susan": {
+        "for": "you",
+        "text": "Omg that giraffe stealing cake is pure viral perfection! 🦒✨ Literally booking my flights right now, besties!"
+      },
+      "salvador-dali": {
+        "for": "you",
+        "text": "An architectural neck invading bourgeois decorum to devour sugar! Pure, magnificent delirium—Dalí approves of this monstrously divine interruption!"
+      }
+    },
+    "ostrich": {
+      "dracula": {
+        "for": "salvador-dali",
+        "text": "Now that is how one crashes a banquet—such magnificent teeth! The darling bird and raccoon lacked that delicious sense of menace."
+      },
+      "susan": {
+        "for": "you",
+        "text": "Stop, an ostrich stealing pastel macarons at high tea?! 🫖✨ That feathered hat is everything, I’m genuinely obsessed!"
+      },
+      "salvador-dali": {
+        "for": "you",
+        "text": "Ah! An ostrich wearing haute couture while plundering Parisian pastries—pure, hallucinatory perfection, an uninvited guest worthy of true genius!"
+      }
+    }
+  }
+}

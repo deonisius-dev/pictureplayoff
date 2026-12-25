@@ -1,0 +1,29 @@
+# Run PicturePlayoff with Docker:
+#   cp .env.example .env      # then set PICTUREPLAYOFF_ADMIN_PIN
+#   docker compose up -d
+# Then open http://<this computer's network address>:8000 on any device on your Wi-Fi.
+#
+# Unlock the Settings page with the PIN and paste your API keys there: keys are
+# only entered on the Settings page, never through environment variables.
+services:
+  pictureplayoff:
+    build: .
+    image: pictureplayoff:latest
+    container_name: pictureplayoff
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # Games, pictures, people photos and saved settings. To keep them in a plain
+      # folder instead, use "./data:/data" and first run: mkdir -p data && sudo chown 1000 data
+      - pictureplayoff-data:/data
+    environment:
+      # Inside Docker nobody counts as "this computer", so the Settings page is
+      # unlocked with a PIN. Choose one (4-12 digits) in your .env file.
+      PICTUREPLAYOFF_ADMIN_PIN: ${PICTUREPLAYOFF_ADMIN_PIN:?Set PICTUREPLAYOFF_ADMIN_PIN (4-12 digits) in the .env file}
+      # The address phones should open (shown in the join QR code), e.g.
+      # http://192.168.1.20:8000. Leave empty to use the address in your browser bar.
+      PICTUREPLAYOFF_PUBLIC_URL: ${PICTUREPLAYOFF_PUBLIC_URL:-}
+
+volumes:
+  pictureplayoff-data:

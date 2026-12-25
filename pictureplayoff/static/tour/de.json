@@ -1,0 +1,115 @@
+{
+  "topic": "Der ungebetene Gast",
+  "chooser": "mephisto",
+  "players": [
+    {
+      "id": "you",
+      "color": "#2FE0B8"
+    },
+    {
+      "id": "mephisto",
+      "name": "Mephisto",
+      "summary": "Goethes eleganter, zynischer Teufel, der Sterbliche mit messerscharfem Witz und unkündbaren Blutpakten verführt.",
+      "color": "#FF5A5F",
+      "portrait": "de/mephisto-face.jpg"
+    },
+    {
+      "id": "schaffnerin-sabine",
+      "name": "Schaffnerin Sabine",
+      "summary": "Unerschütterlich heitere Zugbegleiterin, die jedes Schienenchaos mit märchenhaften Verspätungsausreden und resoluter Herzlichkeit meistert.",
+      "color": "#B57BFF",
+      "portrait": "de/schaffnerin-sabine-face.jpg"
+    },
+    {
+      "id": "gartenzwerg-gustav",
+      "name": "Gartenzwerg Gustav",
+      "summary": "Strenger thüringischer Schrebergartenwächter, der pedantisch die Mittagsruhe hütet und heimlich von der weiten Welt träumt.",
+      "color": "#FF8A3D",
+      "portrait": "de/gartenzwerg-gustav-face.jpg"
+    }
+  ],
+  "pictures": {
+    "mephisto": {
+      "picture": "de/mephisto.jpg",
+      "prompt": "In einem opulenten, kerzenerleuchteten Rokoko-Speisesaal sitzt ein gepudertes Adelspaar in bestickter Seidenkleidung wie erstarrt an einer festlichen Tafel, die silbernen Gabeln mitten in der Bewegung angehalten. Zwischen ihnen auf mittlerer Distanz lehnt sich ein hochgewachsener, rußgeschwärzter Schornsteinfeger in zerfetztem schwarzem Wollwams lässig über eine goldene Stuhllehne und schneidet sich mit einem groben Eisenmesser ein saftiges Stück von einem gebratenen Pfau ab. Dunkle Rußflocken und Brotbrösel rieseln über das makellose Damasttischtuch, während ein umgestürzter Kristallkelch schweren Rotwein über feines Meißner Porzellan ergießt. Der leichenblasse Schlossherr starrt entsetzt auf den dreisten Eindringling, dessen weiße Zähne im rußigen Gesicht zu einem unverfrorenen Grinsen aufblitzen.",
+      "why": "Gestehen Sie es doch ein, meine Damen und Herren: Nichts entlarvt die alberne Fassade der menschlichen Selbstgerechtigkeit köstlicher als ein plötzlicher Bruch der Etikette. Man tafelt im sichersten Salon, und ausgerechnet durch den Kamin schneit das Unheil herein. Ein wahrhaft ungebetener Gast sollte niemals klopfen, sondern stets zielsicher mitten in die sorgfältig polierte Eitelkeit platzen."
+    },
+    "schaffnerin-sabine": {
+      "picture": "de/schaffnerin-sabine.jpg",
+      "prompt": "Ein gewaltiger, zotteliger Braunbär füllt fast das gesamte Bild aus, fest eingekeilt in den roten Samt-Polstersitz eines historischen Zugabteils hinter einem polierten Mahagoni-Klapptisch. Zwischen seinen riesigen, behaarten Vorderpranken balanciert das Tier mit bemerkenswerter Vorsicht einen winzigen rechteckigen Pappfahrschein und blickt mit großen, glänzenden Knopfaugen und feuchter schwarzer Schnauze direkt nach vorn. Auf dem kleinen Holztischchen vor seiner mächtigen Brust liegen eine halb aufgegessene Laugenbrezel, helle Salzkörner und eine zierliche, umgestürzte weiße Porzellantasse, aus der dunkler Hagebuttentee über die Kante tropft. Dicht hinter seinen breiten Pelzschultern füllen messingbeschlagene Gepäckablagen mit ledernen Reisetaschen und die gemaserte Holztäfelung des engen Waggons den restlichen Bildraum aus.",
+      "why": "Sehr geehrte Mitreisende, auch bei unvorhergesehenem Zusteigeverhalten gilt: Ordnung muss sein! Wer sich ohne Reservierung auf Platz 74 breitmacht, mag zwar den Betriebsablauf geringfügig verzögern, aber solange das Ticket vorschriftsmäßig entwertet vorliegt, bleibt das Zugpersonal selbstverständlich die Ruhe selbst. Wir setzen die Weiterfahrt in circa zwanzig Minuten fort!"
+    },
+    "gartenzwerg-gustav": {
+      "picture": "de/gartenzwerg-gustav.jpg",
+      "prompt": "Eine wuchtige, feucht glänzende rotbraune Nacktschnecke erstreckt sich diagonal über das Bild und liegt schwer auf einer makellosen, prallen Fleischtomate inmitten feinkrümeliger Beeterde. Der gerippte, von einem nassen Schleimfilm überzogene Körper des Tiers nimmt fast den gesamten Bildraum ein, während einzelne winzige Erdpartikel an seinem muskulösen Fuß haften und zwei lange Fühler aufmerksam nach vorne ragen. Direkt unter dem Kopf der Schnecke klafft eine frisch angenagte, saftige Fraßstelle in der tiefroten Schale der Tomate, die das helle Fruchtfleisch freilegt. Große, glasklare Tautropfen haften an der glatten Tomatenhaut und reflektieren das kühle Morgenlicht, während der unmittelbare Hintergrund aus dicht gedrängten, weichgezeichneten Kohlblättern und akkurat geharkten Erdrillen besteht.",
+      "why": "Punkt zwölf Uhr schlägt die Glocke zur Mittagsruhe, und was kriecht da klammheimlich und unverschämt über die sorgsam gehegte Fleischtomate? Diese gefräßige Nacktschnecke schert sich weder um Vereinsstatuten noch um den frisch geharkten Boden! Eine Unverschämtheit sondergleichen, die man festhalten muss – auch wenn ihr feuchter Schimmer beinahe so akkurat glänzt wie ein altes Meisterwerk."
+    }
+  },
+  "options": [
+    {
+      "id": "polar-bear",
+      "prompt": "Ein Eisbär verirrt sich ans Dessertbuffet eines Grandhotels und leckt am Eisschwan",
+      "picture": "pictures/polar-bear.jpg"
+    },
+    {
+      "id": "giraffe",
+      "prompt": "Eine Giraffe steckt den Kopf durchs Fenster eines feinen Restaurants und knabbert die Blumen von der Geburtstagstorte",
+      "picture": "pictures/giraffe.jpg"
+    },
+    {
+      "id": "ostrich",
+      "prompt": "Ein Strauß mit Federhut schleicht sich in einen schicken Pariser Teesalon und verschlingt die Macarons",
+      "picture": "pictures/ostrich.jpg"
+    }
+  ],
+  "ballot": [
+    "schaffnerin-sabine",
+    "you",
+    "mephisto",
+    "gartenzwerg-gustav"
+  ],
+  "votes": {
+    "polar-bear": {
+      "mephisto": {
+        "for": "you",
+        "text": "Herrlich! Nichts erfreut mein Herz mehr, als wenn ein weißer Koloss die verstaubte Etikette der feinen Gesellschaft so genüsslich ableckt."
+      },
+      "schaffnerin-sabine": {
+        "for": "you",
+        "text": "Keine Panik, liebe Reisende! Der Kollege im Pelz testet nur das Bordbistro. Weiterfahrt verzögert sich um zwanzig Minuten – Fahrscheine bitte!"
+      },
+      "gartenzwerg-gustav": {
+        "for": "schaffnerin-sabine",
+        "text": "Ein Bär mit Fahrkarte im Zugabteil! Zwar Kaffee verschüttet, aber fein gestochen. Das Gala-Buffet war mir viel zu unordentlich."
+      }
+    },
+    "giraffe": {
+      "mephisto": {
+        "for": "you",
+        "text": "Ein herrlicher Frevel! Wie dieser unverschämte Hals die steife Salon-Etikette und ihren zuckrigen Hochmut mit einem Happs entlarvt."
+      },
+      "schaffnerin-sabine": {
+        "for": "you",
+        "text": "Fahrgast mit Langhals nascht ohne Bordbistro-Ticket – herrlich! Bei Schnecke und Klingenmann kontrolliere ich gleich nach. Weiterfahrt in 20 Minuten!"
+      },
+      "gartenzwerg-gustav": {
+        "for": "schaffnerin-sabine",
+        "text": "Ein Bär im Zugabteil, der ordnungsgemäß sein Billet vorzeigt – meisterhaft gezeichnet! Da verzeihe ich sogar den verschütteten Kaffee."
+      }
+    },
+    "ostrich": {
+      "mephisto": {
+        "for": "you",
+        "text": "Herrlich! Wenn ein Strauß im Hut den Salon aufmischt, weint die Bourgeoisie. Ein Bär mit Fahrschein ist mir schlicht zu brav."
+      },
+      "schaffnerin-sabine": {
+        "for": "you",
+        "text": "Köstlicher Speisewagen-Tumult! Wenn so ein gefiederter Fahrgast mit Damenhut die Macarons wegschnabuliert, hilft nur Schmunzeln – klarer Punkt für den Strauß!"
+      },
+      "gartenzwerg-gustav": {
+        "for": "schaffnerin-sabine",
+        "text": "Ein zünftiger Kerl im Abteil – und er hat sogar gelöst! Die Schraffuren sind meisterlich, da packt mich glatt das Reisefieber."
+      }
+    }
+  }
+}

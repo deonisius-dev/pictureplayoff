@@ -1,0 +1,2 @@
+# Windows needs its own line endings in batch files, also in the ZIP from GitHub.
+*.bat text eol=crlf

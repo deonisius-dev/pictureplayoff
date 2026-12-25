@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pictureplayoff"
+dynamic = ["version"]  # from pictureplayoff/__init__.py, the one place the version is written
+description = "A party game for the whole room: everyone turns the same topic into an AI picture, votes anonymously, and the best picture wins."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Deonisius" }]
+requires-python = ">=3.10"
+keywords = ["party game", "ai", "image generation", "local multiplayer", "openai", "gemini"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Games/Entertainment",
+    "Framework :: AsyncIO",
+]
+dependencies = [
+    "starlette>=1.0,<2",
+    "uvicorn>=0.30",
+    "pydantic>=2.6,<3",
+    "requests>=2.31",
+    "pillow>=10.3",
+    "python-multipart>=0.0.9",
+    "google-genai>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+pictureplayoff = "pictureplayoff.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "pictureplayoff.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["pictureplayoff*"]
+
+[tool.setuptools.package-data]
+pictureplayoff = [
+    "static/**/*", "content/characters/*.json", "content/characters/*/*.jpg", "content/decks/*.txt",
+    "content/themes/*.json", "content/themes/theme_images/*",
+    "content/themes/theme_references/*", "custom_ai/templates/*", "custom_ai/templates/examples/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008"]

@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in PicturePlayoff doesn't work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Thanks for reporting! Please remove your API keys from anything you paste.
+        Security problems go privately through the repository's Security tab, not here.
+  - type: input
+    id: version
+    attributes:
+      label: PicturePlayoff version
+      description: Settings → About shows it.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you run it
+      options:
+        - Windows installer
+        - Mac installer
+        - From the source code
+        - Docker
+    validations:
+      required: true
+  - type: input
+    id: devices
+    attributes:
+      label: Devices and browsers
+      description: The computer running the game, and the phones, tablets or TV where it went wrong (for example "iPhone 15, Safari").
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: If you can, start the game with `--log-level debug` and paste what its window shows around the problem, with your API keys removed.
+      render: text

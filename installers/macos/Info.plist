@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>PicturePlayoff</string>
+	<key>CFBundleExecutable</key>
+	<string>PicturePlayoff</string>
+	<key>CFBundleIconFile</key>
+	<string>PicturePlayoff</string>
+	<key>CFBundleIdentifier</key>
+	<string>${BUNDLE_ID}</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>PicturePlayoff</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>${VERSION}</string>
+	<key>CFBundleVersion</key>
+	<string>${VERSION}</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.games</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>${MACOS_MINIMUM}</string>
+	<!-- Before it stops the game, the app asks its server, on this computer, whether one is being played. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>MIT License</string>
+	<!-- macOS shows this if the game connects to another computer at home. Players joining don't need it. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>If your custom AI runs on another computer, PicturePlayoff connects to it over your network.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>PPGuideURL</key>
+	<string>${GUIDE_URL}</string>
+</dict>
+</plist>

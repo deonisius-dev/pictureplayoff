@@ -1,0 +1,115 @@
+{
+  "topic": "L’invité surprise",
+  "chooser": "arsene-lupin",
+  "players": [
+    {
+      "id": "you",
+      "color": "#2FE0B8"
+    },
+    {
+      "id": "arsene-lupin",
+      "name": "Arsène Lupin",
+      "summary": "Gentleman cambrioleur et maître du déguisement, défiant la police avec panache, esprit et politesse exquise.",
+      "color": "#FF5A5F",
+      "portrait": "fr/arsene-lupin-face.jpg"
+    },
+    {
+      "id": "marie-antoinette",
+      "name": "Marie-Antoinette",
+      "summary": "Reine coquette et frivole de Versailles, bergère de Trianon indignée par le mythe des brioches.",
+      "color": "#B57BFF",
+      "portrait": "fr/marie-antoinette-face.jpg"
+    },
+    {
+      "id": "marcel",
+      "name": "Marcel",
+      "summary": "Serveur parisien bougon à la mémoire infaillible, intraitable sur les règles et farouchement réaliste.",
+      "color": "#FF8A3D",
+      "portrait": "fr/marcel-face.jpg"
+    }
+  ],
+  "pictures": {
+    "arsene-lupin": {
+      "picture": "fr/arsene-lupin.jpg",
+      "prompt": "En très gros plan, une chouette effraie majestueuse est perchée au centre d'un plat de service en argent étincelant, occupant la quasi-totalité du cadre. Dans son bec courbé, l’oiseau retient délicatement une épaisse enveloppe en vélin ivoire cachetée d'une cire rouge vermillon ornée d'un monogramme calligraphié. Ses grands yeux d’un noir profond et son masque facial en forme de cœur, bordé de plumes dorées et cendrées d'une extrême finesse, fixent le spectateur avec une impassibilité souveraine. Autour de ses serres posées sur la porcelaine fine s'éparpillent des éclats de sucre filé, quelques mûres fraîches et la bordure ciselée d'une cloche d'argent tout juste soulevée par des doigts gantés de blanc immaculé.",
+      "why": "Convenez-en, chers amis, l’art de recevoir ne réside-t-il point dans le frisson de l'inattendu ? Imaginez la stupeur des convives découvrant, sous l’argent d'un service d'apparat, un messager de la nuit porteur de courtoises intentions. Rien n’égale l’élégance d’une visite impromptue qui s'annonce avec panache sans jamais renverser le moindre cristal."
+    },
+    "marie-antoinette": {
+      "picture": "fr/marie-antoinette.jpg",
+      "prompt": "À mi-distance, dans un salon aux boiseries sculptées dorées et rideaux de taffetas bleu ciel, trois dames de cour vêtues de volumineuses robes à paniers en satin rose poudré et parées de hautes coiffures empesées réagissent avec émoi autour d’une table à thé en marbre. Au centre de la composition, un petit singe capucin facétieux, habillé d’un pourpoint de velours cramoisi à galons d’or et coiffé d’un minuscule tricorne à plume, est perché sur un surtout de table en vermeil débordant de macarons pastel, de violettes cristallisées et de brioches feuilletées. L’animal malicieux mordille une friandise dorée tout en éparpillant des perles de sucre sur la nappe en dentelle de Valenciennes. Autour de lui, une dame lève les mains vers ses joues fardées dans un saisissement théâtral, tandis qu’une autre étouffe un éclat de rire derrière son éventail peint, au milieu de tasses en porcelaine de Sèvres renversées.",
+      "why": "Avouez, chers amis, qu’une collation trop compassée manque cruellement de sel ! Quoi de plus délicieux qu’un invité impromptu qui se moque des manières de cour et s’empiffre sans façon ? Ce petit fripon a bien raison : pourquoi bouder les douceurs quand elles vous tendent les bras ? C’est tout à fait le genre de scandale charmant que j’adore !"
+    },
+    "marcel": {
+      "picture": "fr/marcel.jpg",
+      "prompt": "Dans une vaste salle à manger haussmannienne aux hauts plafonds moulurés et aux portes-fenêtres ouvertes sur les toits de zinc, une famille endimanchée reste figée autour d'une longue table en acajou couverte d'une nappe blanche. Au centre de la table, un pigeon gris de gouttière se tient hardiment sur un plat en argent et picore la peau dorée d’un poulet rôti encore fumant, laissant de petites empreintes grasses sur le beurre. Une carafe de vin rouge renversée tache la dentelle immaculée, tandis qu'une vieille dame écarquille les yeux, fourchette suspendue en l'air, et qu'un gamin à l'autre bout étouffe un ricanement. Tout autour, l’immense pièce baignée de lumière révèle des buffets sculptés, des chaises reculées dans la panique, des morceaux de baguette éparpillés et le parquet ciré qui s'étend jusqu'aux rideaux flottant doucement.",
+      "why": "Vous vouliez de la surprise, en voilà de la vraie, pas vos histoires de petits bonhommes verts ou de gribouillis prétentieux. Les pigeons parisiens, je les pratique tous les matins en terrasse : sans gêne, sans carton d'invitation, mais au moins ils ont de la suite dans les idées. Ça, c’est du concret, du vécu bien net."
+    }
+  },
+  "options": [
+    {
+      "id": "polar-bear",
+      "prompt": "Un ours polaire s’invite au buffet de desserts d’un palace et lèche le cygne de glace",
+      "picture": "pictures/polar-bear.jpg"
+    },
+    {
+      "id": "giraffe",
+      "prompt": "Une girafe passe la tête par la fenêtre d’un grand restaurant et grignote les fleurs du gâteau d’anniversaire",
+      "picture": "pictures/giraffe.jpg"
+    },
+    {
+      "id": "ostrich",
+      "prompt": "Une autruche coiffée d’un chapeau à plumes se faufile dans un salon de thé chic à Paris et engloutit les macarons",
+      "picture": "pictures/ostrich.jpg"
+    }
+  ],
+  "ballot": [
+    "marcel",
+    "you",
+    "arsene-lupin",
+    "marie-antoinette"
+  ],
+  "votes": {
+    "polar-bear": {
+      "arsene-lupin": {
+        "for": "marie-antoinette",
+        "text": "Un chapardeur en habit dérobant une friandise sous les perruques poudrées : voilà un larcin d'une suprême élégance !"
+      },
+      "marie-antoinette": {
+        "for": "you",
+        "text": "Un ours polaire lorgnant mes pyramides de macarons en plein bal, voilà un trouble-fête d’une audace tout à fait exquise !"
+      },
+      "marcel": {
+        "for": "you",
+        "text": "Le carnage sur le buffet... J'ai mal pour le collègue qui va débarrasser la nappe, mais au moins, c'est saisissant !"
+      }
+    },
+    "giraffe": {
+      "arsene-lupin": {
+        "for": "marie-antoinette",
+        "text": "Ce petit maraudeur en habit a du panache : dérober une friandise avec tant d'élégance théâtrale, c'est tout simplement admirable !"
+      },
+      "marie-antoinette": {
+        "for": "you",
+        "text": "Une girafe si bien élevée pour venir savourer un gâteau fleuri ! Quelle audace délicieuse et quel régal pour les yeux."
+      },
+      "marcel": {
+        "for": "you",
+        "text": "L'angoisse absolue pour le collègue au fond ! Si une bête pareille attaquait mes desserts, elle prendrait un revers de torchon."
+      }
+    },
+    "ostrich": {
+      "arsene-lupin": {
+        "for": "you",
+        "text": "Dérober des macarons avec un couvre-chef aussi somptueux et un tel aplomb, voilà un coup d'éclat qui force mon admiration !"
+      },
+      "marie-antoinette": {
+        "for": "you",
+        "text": "Un tel chapeau à plumes volant mes macarons favoris, quel culot délicieux ! Cette audace extravagante m'enchante infiniment."
+      },
+      "marcel": {
+        "for": "you",
+        "text": "Courage au confrère du fond, je connais des clients pires que cette autruche à chapeau. Bravo pour le carnage !"
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "topic": "El invitado sorpresa",
+  "chooser": "la-catrina",
+  "players": [
+    {
+      "id": "you",
+      "color": "#2FE0B8"
+    },
+    {
+      "id": "la-catrina",
+      "name": "La Catrina",
+      "summary": "Elegante y vanidosa calavera de Posada que se burla de la muerte y las pretensiones humanas.",
+      "color": "#FF5A5F",
+      "portrait": "es/la-catrina-face.jpg"
+    },
+    {
+      "id": "diego-velazquez",
+      "name": "Diego Velázquez",
+      "summary": "Pintor de «Las Meninas», un cortesano sereno y racional que retrata la verdad sin artificios.",
+      "color": "#B57BFF",
+      "portrait": "es/diego-velazquez-face.jpg"
+    },
+    {
+      "id": "tia-mercedes",
+      "name": "Tía Mercedes",
+      "summary": "Cariñosa e ingenua tía de WhatsApp que reparte bendiciones con brillantina y cadenas virales.",
+      "color": "#FF8A3D",
+      "portrait": "es/tia-mercedes-face.jpg"
+    }
+  ],
+  "pictures": {
+    "la-catrina": {
+      "picture": "es/la-catrina.jpg",
+      "prompt": "En el centro de un fastuoso comedor decimonónico iluminado por pesadas arañas de cristal, un general con casaca militar carmesí llena de medallas y una dama con peinado alto de plumas y corsé de seda se echan hacia atrás en sus sillas doradas con rostros de absoluto espanto. Justo entre ambos, a media distancia, un esqueleto pulcro y sonriente ataviado con un frac negro de terciopelo, chaleco de brocado y corbatín blanco toma asiento desenfadadamente a la opulenta mesa repleta de copas y faisanes asados. El visitante óseo sostiene con una mano enguantada una copa de cristal fino que alza en un elegante ademán de brindis, mientras con la otra extiende un ramillete de flores anaranjadas de cempasúchil hacia la atónita anfitriona. Al fondo inmediato, un sirviente con librea deja caer una bandeja de plata cuyos cubiertos tintinean en el suelo.",
+      "why": "¡Ay, queridos míos, qué delicia de escándalo! No hay nada más exquisito que arruinarle la digestión a esos petulantes que se creen intocables entre sus faisanes y condecoraciones de hojalata. La verdadera sorpresa nunca es el postre, sino recordarles, copa en mano y con la más fina cortesía, que mi visita jamás requiere de una invitación formal."
+    },
+    "diego-velazquez": {
+      "picture": "es/diego-velazquez.jpg",
+      "prompt": "En el centro de un sobrio comedor de piedra con altos techos de vigas, un caballero de jubón negro y cuello de golilla blanca permanece sentado a una mesa cubierta con mantel de lino, con su copa de plata suspendida a medio camino de los labios. Frente a él, apoyando tranquilamente las patas delanteras y su hocico sobre la tela blanca junto a una hogaza de pan y un racimo de uvas, un gran mastín de pelaje pardo y orejas caídas mira con insistencia el plato del noble. A la derecha, un joven sirviente vestido con jubón pardo se cubre la boca disimulando una sonrisa ante el insólito comensal. Al fondo, junto a una puerta de roble entornada, dos guardias con corazas de hierro observan la escena desconcertados bajo la luz de varios candelabros de cera que proyectan sombras alargadas sobre el suelo de losas.",
+      "why": "La verdadera sorpresa rara vez precisa de artificios vanos; basta que la naturaleza irrumpa con impertinente calma en la etiqueta más rigurosa. Un animal noble que reclama su pitanza desbarata cualquier compostura cortesana y nos devuelve a la verdad visible. En ese instante suspendido, despojado de toda pompa, es donde reside la auténtica dignidad de la vida."
+    },
+    "tia-mercedes": {
+      "picture": "es/tia-mercedes.jpg",
+      "prompt": "En un amplio comedor campestre con grandes ventanales abiertos hacia un jardín lleno de rosales en flor, un pequeño cervatillo moteado se sienta plácidamente sobre una silla de terciopelo verde junto a una larga mesa de madera rústica. La mesa está primorosamente servida con una vajilla de porcelana floral, bandejas de pastas glaseadas, tazas de té humeante y un frutero rebosante de manzanas rojas donde el cervatillo apoya con delicadeza su hocico. Una suave brisa agita las cortinas de encaje blanco, mientras diminutos destellos dorados y motas de polvo brillante flotan suspendidos en los rayos de sol que cruzan toda la estancia. En el fondo, a través del umbral acristalado, se divisan senderos de piedra, buganvillas y una hermosa fuente de agua bajo la cálida luz del atardecer.",
+      "why": "¡Ay, mis cielos hermosos! Miren qué maravilla de criatura tan educadita; me pasaron la foto al teléfono jurando que ocurrió de verdad en una finca y casi lloro de la emoción. ¿Se imaginan merendar y recibir semejante bendición en la mesa? Le agregué unos destellitos mágicos para que resplandezca como se merece, ¡abríguense bien, mis reyes!"
+    }
+  },
+  "options": [
+    {
+      "id": "polar-bear",
+      "prompt": "Un oso polar se cuela en el buffet de postres de un gran hotel y lame el cisne de hielo",
+      "picture": "pictures/polar-bear.jpg"
+    },
+    {
+      "id": "giraffe",
+      "prompt": "Una jirafa asoma la cabeza por la ventana de un restaurante elegante y se come las flores del pastel de cumpleaños",
+      "picture": "pictures/giraffe.jpg"
+    },
+    {
+      "id": "tea-bears",
+      "prompt": "Una osa y sus oseznos entran al vestíbulo de un hotel elegante y se sirven el té de la tarde",
+      "picture": "pictures/tea-bears.jpg"
+    }
+  ],
+  "ballot": [
+    "diego-velazquez",
+    "you",
+    "la-catrina",
+    "tia-mercedes"
+  ],
+  "votes": {
+    "polar-bear": {
+      "la-catrina": {
+        "for": "you",
+        "text": "¡Tanta pompa aristocrática profanada por semejante fiera lamiendo el cisne de hielo! La farsa de la alta sociedad me fascina, queridos."
+      },
+      "diego-velazquez": {
+        "for": "you",
+        "text": "Magnífica estampa cortesana con el oso; la calavera es puro artificio y el cervatillo peca de empalagoso."
+      },
+      "tia-mercedes": {
+        "for": "you",
+        "text": "¡Ay mi cielo, qué ternura de osito comiéndose el banquete! Me asusté, pero a esa escultura le pondría brillantina de inmediato. ✨🐻"
+      }
+    },
+    "giraffe": {
+      "la-catrina": {
+        "for": "you",
+        "text": "¡Tanta etiqueta y candelabros para que ese cuello intruso devore el pastel! Adoro ver a la alta sociedad perder la compostura."
+      },
+      "diego-velazquez": {
+        "for": "you",
+        "text": "Nada desarma mejor la compostura de un festín que ese cuello insólito cobrándose su tajada; voto por la jirafa golosa."
+      },
+      "tia-mercedes": {
+        "for": "you",
+        "text": "¡Qué cosita hermosa esa jirafita comiendo pastel, mi rey! El perrito tierno, pero al esqueleto hay que rezarle un padrenuestro."
+      }
+    },
+    "tea-bears": {
+      "la-catrina": {
+        "for": "diego-velazquez",
+        "text": "¡Sublime ironía! Tanta gola almidonada y compostura rota por ese enorme glotón... la vanidad humana nunca deja de divertirme."
+      },
+      "diego-velazquez": {
+        "for": "you",
+        "text": "Ver la etiqueta palaciega interrumpida con tanta calma por fieras tan dignas me parece un prodigio de composición y atmósfera."
+      },
+      "tia-mercedes": {
+        "for": "you",
+        "text": "¡Qué barbaridad, mi rey, pero si parecen de verdad esos ositos tan preciosos merendando sus pastelitos finos en el hotel!"
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+# Builds the Windows and Mac installers, checks that they work, and publishes them.
+#
+# - Push a tag that matches the version in pictureplayoff/__init__.py, such as v1.2.0: the
+#   installers are built, tested and attached to a new GitHub release. That release is what the
+#   game's update check finds (config.RELEASES_REPOSITORY).
+# - Or run it by hand (Actions → Installers → Run workflow) to get tested installers as build
+#   artifacts, without publishing anything.
+#
+# See installers/README.md.
+name: Installers
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest
+      - name: Check that the tag matches the version in the code
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(python -c "import pictureplayoff; print(pictureplayoff.__version__)")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME doesn't match __version__ = $version in pictureplayoff/__init__.py"
+            exit 1
+          fi
+
+  windows:
+    needs: test
+    runs-on: macos-latest  # NSIS builds Windows installers here too, and Ubuntu's is too old (installers/build.py)
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: brew install makensis
+      - run: pip install pillow packaging certifi
+      - run: python installers/build.py windows
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/*-Windows-Setup.exe
+          if-no-files-found: error
+
+  windows-check:
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: dist
+      - name: Install, play a demo round, update, move and uninstall (for one person, then for everyone)
+        shell: pwsh
+        run: installers/windows/check.ps1 (Get-ChildItem dist/*-Windows-Setup.exe | Select-Object -First 1).FullName
+
+  macos:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install pillow packaging certifi
+      - run: python installers/build.py macos
+      - name: Play a demo round with the app inside the package (Apple silicon and Intel), and start and stop the app
+        run: |
+          sudo softwareupdate --install-rosetta --agree-to-license || true
+          python installers/smoke_test.py dist/*-macOS.pkg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: dist/*-macOS.pkg
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows-check, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          (cd dist && sha256sum PicturePlayoff-* > "PicturePlayoff-$version-SHA256SUMS.txt")
+          notes=$(sed "s|REPOSITORY_URL|$GITHUB_SERVER_URL/$GITHUB_REPOSITORY|g" installers/release-notes.md)
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "PicturePlayoff $version" \
+            --notes "$notes" --generate-notes

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "pictureplayoff-demo",
+      "runtimeExecutable": "/usr/bin/env",
+      "runtimeArgs": [
+        "PICTUREPLAYOFF_TEXT_PROVIDER=demo",
+        "PICTUREPLAYOFF_IMAGE_PROVIDER=demo",
+        "PICTUREPLAYOFF_DEMO_DELAY=0.5",
+        ".venv/bin/python", "-m", "pictureplayoff",
+        "--data-dir", "data-demo", "--host", "127.0.0.1", "--port", "8765", "--no-browser"
+      ],
+      "port": 8765
+    }
+  ]
+}

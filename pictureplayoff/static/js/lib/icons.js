@@ -1,0 +1,82 @@
+// Inline stroke icons (24px grid). Use icon("name") inside html`` templates.
+import { raw } from "./html.js";
+
+const PATHS = {
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  chat: '<path d="M4 5h16v10H9l-5 4z"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1"/>',
+  people: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.8-3.4 3-5 5.5-5s4.7 1.6 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.8 14.3c2.3.1 4 1.5 4.7 4.2"/>',
+  robot: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1" fill="currentColor"/>',
+  gallery: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15.5l4.5-4.5 4 4 3-3 5 5"/><circle cx="15.5" cy="9" r="1.5"/>',
+  home: '<path d="M4 11l8-6.5 8 6.5M6 9.5V19h12V9.5"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M9.5 17h5"/>',
+  camera: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  image: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 15l4-4 4 4 2.5-2.5L20 18"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>',
+  refresh: '<path d="M19 8a7.5 7.5 0 1 0 1 6M19 3.5V8h-4.5"/>',
+  trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/>',
+  edit: '<path d="M5 19l1-4 9.5-9.5 3 3L9 18zM14 7l3 3"/>',
+  sound: '<path d="M5 9.5h3l4-3.5v12l-4-3.5H5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  mute: '<path d="M5 9.5h3l4-3.5v12l-4-3.5H5zM16 9.5l5 5M21 9.5l-5 5"/>',
+  tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8M12 17v3"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  copy: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V5h10"/>',
+  folder: '<path d="M3.5 6.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
+  download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>',
+  share: '<circle cx="17.5" cy="5.5" r="2.7"/><circle cx="6.5" cy="12" r="2.7"/><circle cx="17.5" cy="18.5" r="2.7"/><path d="M8.9 10.6l6.2-3.7M8.9 13.4l6.2 3.7"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="9" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01"/>',
+  help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.3 2.2c-.7.3-1 .8-1 1.5v.4M12 16.6h.01"/>',
+  warn: '<path d="M12 4l9 15.5H3zM12 10v4.5M12 17.3h.01"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  music: '<path d="M9 17.5V5.5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  key: '<circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5L19 4M16 7l2.5 2.5M14 9l2 2"/>',
+  ballot: '<path d="M5 11l3.5 3.5L15 8"/><rect x="3.5" y="3.5" width="17" height="17" rx="3"/>',
+  palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 1.8-1 1.3-2-.6-1.2.1-2.5 1.5-2.5H17a3.5 3.5 0 0 0 3.5-3.5c0-5-3.8-9-8.5-9z"/><circle cx="7.5" cy="12" r="1.2" fill="currentColor"/><circle cx="10" cy="7.8" r="1.2" fill="currentColor"/><circle cx="15" cy="8" r="1.2" fill="currentColor"/>',
+  exit: '<path d="M14 5H5v14h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/>',
+  crown: '<path d="M4 17.5L3 7.5l5 4 4-6 4 6 5-4-1 10z"/><path d="M4.5 20h15"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/>',
+  pip: '<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11.5" width="6.5" height="5" rx="1" fill="currentColor" stroke="none"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  zoom: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  chevron: '<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>',
+  // A panel on the right folding away to its side (the chat rail's button that hides it).
+  collapse: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15M7.8 9l3 3-3 3"/>',
+  upload: '<path d="M12 16V4M7 8.5l5-5 5 5M5 19.5h14"/>',
+  clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 2M9.5 3h5M12 3v2.5"/>',
+  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.7 9.4c-.4-.9-1.4-1.5-2.7-1.5-1.5 0-2.6.8-2.6 1.9 0 2.6 5.4 1.4 5.4 4.2 0 1.1-1.2 2-2.8 2-1.3 0-2.4-.6-2.8-1.5M12 6.2v1.7M12 16.1v1.7"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/>',
+  "bell-off": '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0M4 4l16 16"/>',
+  slides: '<rect x="3.5" y="4.5" width="17" height="12.5" rx="2"/><path d="M10.3 8.1v5.3l4.6-2.65z" fill="currentColor" stroke="none"/><path d="M8 20.5h8"/>',
+  bricks: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 9.7h17M3.5 14.3h17M9.2 5v4.7M14.8 5v4.7M12 9.7v4.6M9.2 14.3V19M14.8 14.3V19"/>',
+  heart: '<path d="M12 20.5s-7.5-4.7-7.5-10.2A4.2 4.2 0 0 1 12 7.8a4.2 4.2 0 0 1 7.5 2.5c0 5.5-7.5 10.2-7.5 10.2z" fill="currentColor"/>',
+  // Blot hunt: a splat of paint, a flag, and the shovel that uncovers.
+  blot: '<path d="M11.2 5.2c1.5-.2 2.1 1.6 3.4 1.7 1.4.1 2.4-1.2 3.5-.4 1.1.9.1 2.5.7 3.6.6 1.1 2.4 1.3 2.4 2.7 0 1.5-1.9 1.6-2.4 2.8-.5 1.3.7 2.9-.4 3.8-1.1.8-2.4-.6-3.8-.3-1.3.3-1.8 2-3.3 1.8-1.4-.2-1.4-1.9-2.5-2.7-1.2-.8-3.1-.3-3.6-1.6-.5-1.3 1.2-2.1 1.1-3.5-.1-1.3-1.8-2.1-1.3-3.4.5-1.4 2.4-1 3.4-1.9 1-.9 1.4-2.5 3.2-2.6z" fill="currentColor" stroke="none"/><circle cx="19.6" cy="4.3" r="1.5" fill="currentColor" stroke="none"/><circle cx="3.6" cy="19.6" r="1.2" fill="currentColor" stroke="none"/>',
+  flag: '<path d="M6 21V3.5"/><path d="M6 4.5h11.5l-2.8 4.2 2.8 4.3H6z" fill="currentColor"/>',
+  wifi: '<path d="M2.5 9.2a14 14 0 0 1 19 0M5.6 12.6a9.4 9.4 0 0 1 12.8 0M8.7 16a4.8 4.8 0 0 1 6.6 0"/><circle cx="12" cy="19.2" r="1.3" fill="currentColor" stroke="none"/>',
+  shovel: '<g transform="rotate(45 12 12)"><path d="M12 2v10M9 2h6M8.2 12h7.6v4.2a3.8 3.8 0 0 1-7.6 0z"/></g>',
+  // Humorous pictures: a laughing face.
+  laugh: '<circle cx="12" cy="12" r="9"/><path d="M7.8 9.9c.5-.9 1.9-.9 2.4 0M13.8 9.9c.5-.9 1.9-.9 2.4 0"/><path d="M7.4 13.4h9.2a4.6 4.6 0 0 1-9.2 0z" fill="currentColor"/>',
+};
+
+export function icon(name, extraClass = "") {
+  const body = PATHS[name] || PATHS.info;
+  return raw(
+    `<svg class="icon ${extraClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ` +
+    `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`,
+  );
+}

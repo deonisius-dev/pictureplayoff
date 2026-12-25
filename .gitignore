@@ -1,0 +1,32 @@
+# Your games, pictures, people photos and saved API keys live here. Never commit it.
+data/
+data-*/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Coding agents' copies of the project and personal settings
+.claude/worktrees/
+.claude/settings.local.json
+
+# Editors and OS clutter
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+

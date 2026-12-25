@@ -1,0 +1,9 @@
+# Everything PicturePlayoff needs to run. Installed automatically by start.sh / start.bat.
+starlette>=1.0,<2
+uvicorn>=0.30
+pydantic>=2.6,<3
+requests>=2.31
+pillow>=10.3
+python-multipart>=0.0.9
+# Google Gemini pictures and winner videos (optional at runtime, but small enough to always install).
+google-genai>=1.0
