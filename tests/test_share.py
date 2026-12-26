@@ -1,8 +1,9 @@
 """Sharing (static/js/share.js): the parts that go wrong where nobody sees it.
 
-The browser writes the MP4 files people post by hand (lib/mp4.js) and lays out the cards their pictures sit on
-(lib/card.js). Neither needs a page, so both run here in Node, where it's installed (GitHub's machines have it). What
-the MP4 code wrote is read back by the few lines below, never by the code that wrote it.
+The browser writes the MP4 files people post by hand (lib/mp4.js), lays out the cards their pictures sit on
+(lib/card.js), knows where each network starts a post (lib/networks.js) and hands a file to the game's site
+(lib/handoff.js). None of them needs a page, so they run here in Node, where it's installed (GitHub's machines have it).
+What the MP4 code wrote is read back by the few lines below, never by the code that wrote it.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import struct
 import subprocess
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -241,9 +243,95 @@ def test_a_topic_never_leaves_one_word_alone(tmp_path):
 
 
 def test_the_site_is_named_in_one_place():
-    """A fork with a site of its own changes SITE: no text on the card or under a post has the address in it."""
+    """A fork with a site of its own changes SITE: no text on the card or under a post has the address in it, nor has the
+    page that opens a phone's share sheet."""
     source = (LIB / "card.js").read_text(encoding="utf-8")
     assert re.search(r'export const SITE = "PicturePlayoff\.com";', source)
+    for file in (Path(config.STATIC_DIR) / "js" / "share.js", LIB / "networks.js", LIB / "handoff.js"):
+        code = re.sub(r"^\s*//.*$", "", file.read_text(encoding="utf-8"), flags=re.M)
+        assert "pictureplayoff.com" not in code.lower(), file.name
+
+
+def test_the_text_under_a_post_has_no_hashtags():
+    """It's in the poster's own voice, in every language: whoever wants hashtags types them."""
     share = (Path(config.STATIC_DIR) / "js" / "share.js").read_text(encoding="utf-8")
-    code = re.sub(r"^\s*//.*$", "", share, flags=re.M)
-    assert "pictureplayoff.com" not in code.lower()
+    texts = re.findall(r'(?<![\w.$])t\("((?:[^"\\]|\\.)*)"', share)
+    assert any("free party game" in text for text in texts), "the texts are found"
+    for path in sorted((Path(config.STATIC_DIR) / "locales").glob("*.json")):
+        texts += json.loads(path.read_text(encoding="utf-8"))["Sharing"].values()
+    assert not [text for text in texts if re.search(r"#\w", text)]
+
+
+# --------------------------------------------------------------- the networks
+HOSTS = {"facebook": "www.facebook.com", "instagram": "www.instagram.com", "tiktok": "www.tiktok.com", "x": "x.com",
+         "whatsapp": "wa.me", "telegram": "t.me", "threads": "www.threads.com", "reddit": "www.reddit.com"}
+POST = "Our topic: “Cats & dogs, 50% off?”.\nThis one won the vote.\n\nMade in a free party game: https://example.com"
+
+
+@needs_node
+def test_each_network_opens_its_own_page_for_a_new_post(tmp_path):
+    """A button opens the network's own site over https, never another page that passes people on. The text arrives
+    there as it was typed, or the button says that it's still to be pasted."""
+    networks = in_node(tmp_path, "networks.js", f"""
+      const post = {{ text: {json.dumps(POST)}, link: "https://example.com", topic: "Cats & dogs" }};
+      console.log(JSON.stringify(lib.NETWORKS.map((network) => (
+        {{ ...network, full: network.start(post), empty: network.start({{ text: "", link: "", topic: "" }}) }}))));
+    """)
+    assert {network["id"]: urlsplit(network["full"]["url"]).hostname for network in networks} == HOSTS
+    for network in networks:
+        for start in (network["full"], network["empty"]):
+            assert urlsplit(start["url"]).scheme == "https" and "undefined" not in start["url"], network["id"]
+        assert network["empty"]["text"] is False, f"{network['id']}: there's no text in it"
+        query = parse_qs(urlsplit(network["full"]["url"]).query)
+        if network["id"] == "telegram":  # its address goes above the text, which doesn't say it a second time
+            assert query["url"] == ["https://example.com"] and query["text"] == ["\n".join(POST.split("\n")[:2])]
+        elif network["full"]["text"]:
+            assert query["text"] == [POST], network["id"]
+        else:
+            assert "text" not in query, network["id"]
+        assert re.fullmatch(r"[Mm][\w\s.,-]+", network["mark"]) and network["name"], "a logo is a plain shape"
+    assert {network["id"] for network in networks if network["paste"]} == {"facebook", "x", "whatsapp", "telegram", "threads"}
+
+
+@needs_node
+def test_a_text_is_weighed_as_x_counts_it(tmp_path):
+    assert in_node(tmp_path, "networks.js", """
+      console.log(JSON.stringify(["Mike turns 40", "“Так вышло”…", "周末下雨", "🎂", "see https://example.com/a/very/long/address?with=more now"].map(lib.weigh)));
+    """) == [13, 13, 8, 2, 4 + 23 + 4]
+
+
+# ---------------------------------------------------------- the site's page
+@needs_node
+def test_a_file_only_goes_to_the_page_it_was_meant_for(tmp_path):
+    """The page on the game's site gets the file once it says it's there, addressed to that site alone; another window, or
+    that tab once it shows another site, gets nothing. And a page that never opens is noticed."""
+    said = in_node(tmp_path, "handoff.js", """
+      const page = { got: [], postMessage(data, origin) { this.got.push([data.pictureplayoff, data.file, data.lang, origin]); } };
+      const listeners = new Set();
+      let blocked = false;
+      globalThis.window = { open: (url, target) => (blocked ? null : Object.assign(page, { url, target })),
+        addEventListener: (_, listen) => listeners.add(listen), removeEventListener: (_, listen) => listeners.delete(listen) };
+      const timers = [];
+      globalThis.setTimeout = (run) => timers.push(run);
+      globalThis.clearTimeout = () => {};
+      const tell = (source, origin, data) => { for (const listen of [...listeners]) listen({ source, origin, data }); };
+      const heard = [];
+      const stop = lib.handOff("https://www.example.com/share/", { file: "the file", text: "", lang: "ru" }, (word) => heard.push(word));
+      tell({}, "https://www.example.com", { pictureplayoff: "ready" });
+      tell(page, "https://elsewhere.example", { pictureplayoff: "ready" });
+      tell(page, "https://www.example.com", "ready");
+      tell(page, "https://www.example.com", null);
+      const early = page.got.length;
+      timers[0]();
+      tell(page, "https://www.example.com", { pictureplayoff: "ready" });
+      tell(page, "https://www.example.com", { pictureplayoff: "shared" });
+      stop();
+      tell(page, "https://www.example.com", { pictureplayoff: "ready" });
+      blocked = true;
+      console.log(JSON.stringify({ url: page.url, target: page.target, early, got: page.got, heard, left: listeners.size,
+        blocked: lib.handOff("https://www.example.com/share/", { file: "the file" }, () => {}) }));
+    """)
+    assert (said["url"], said["target"]) == ("https://www.example.com/share/", "_blank")
+    assert said["early"] == 0 and said["got"] == [["share", "the file", "ru", "https://www.example.com"]]
+    assert said["heard"] == ["silent", "ready", "shared"], "slow to open is still open"
+    assert said["left"] == 0 and said["blocked"] is None

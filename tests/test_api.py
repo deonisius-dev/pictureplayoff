@@ -93,6 +93,16 @@ def test_bootstrap_gives_a_session_and_admin_on_this_computer(base_url):
     assert boot["providers"]["demo"] is True
 
 
+def test_the_page_that_opens_a_phones_share_sheet_can_be_another_or_none(base_url, monkeypatch):
+    """A fork with a site of its own names its page, and an empty name is none. Without a word about it, the browser uses
+    the one on the game's site."""
+    assert requests.get(f"{base_url}/api/bootstrap").json()["sharePage"] is None
+    env = SERVED[base_url].state.ctx.settings.env
+    for page in ("https://games.example.com/share/", ""):
+        monkeypatch.setitem(env, "PICTUREPLAYOFF_SHARE_PAGE", page)
+        assert requests.get(f"{base_url}/api/bootstrap").json()["sharePage"] == page
+
+
 def test_health_tells_this_computer_which_data_folder_it_serves(base_url):
     info = requests.get(f"{base_url}/api/health").json()
     assert info["app"] == "PicturePlayoff" and info["version"] == __version__

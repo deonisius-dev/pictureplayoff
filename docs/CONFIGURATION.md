@@ -21,6 +21,7 @@ Everything players and hosts need is in the app: the AI keys on the setup page, 
 | | `PICTUREPLAYOFF_AI_SOURCE` | `companies` | Where the AI comes from: `companies` (the ones above), or `custom`, [your own AI](#custom-ai). |
 | | `PICTUREPLAYOFF_CUSTOM_AI_DIR` | `custom-ai` in your data folder | Where the [custom AI](#custom-ai) folder is. |
 | | `PICTUREPLAYOFF_PUBLIC_URL` | | The address in the join QR code, for Docker or a reverse proxy. |
+| | `PICTUREPLAYOFF_SHARE_PAGE` | the one on PicturePlayoff.com | The https page through which phones on your Wi-Fi share a picture ([why](design/sharing.md#the-share-page)). `0` turns it off: they save the picture first. |
 | | `PICTUREPLAYOFF_ADMIN_PIN` | | A 4 to 12 digit PIN that unlocks Settings from any device. |
 | | `PICTUREPLAYOFF_TRUST_NETWORK` | | `1` gives everyone admin rights. Only on a private network. |
 | | `PICTUREPLAYOFF_ALLOWED_HOSTS` | | Extra host names that count as this computer (comma separated). |

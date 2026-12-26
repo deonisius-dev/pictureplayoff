@@ -49,13 +49,13 @@ After the last round, the host taps **Crown the champion** (it waits for any vid
 
 Once a round's results are in, every picture and winner video has a **Share** button: in the picture viewer, under the winning picture, and under the video. So do the pictures and movies in the Gallery and the Lounge.
 
-1. **Pick what to share.** A picture with music can be a **Video with music** or just the **Picture**.
-2. **Pick where it's going.** **Story** fills a phone's screen (TikTok, Reels, Stories), **Post** is made for the feed (Instagram, Facebook), and **Chat** keeps the picture's own shape (WhatsApp, Telegram).
-3. **Pick what goes around it.** **Help others find the game** adds the topic and a small PicturePlayoff.com line. **Just the picture** adds nothing. The preview shows exactly what you'll share.
-4. **Text for your post** is written for you, with the topic in it. Open it to change it, or the words above the picture.
-5. For a video, press **Make the video**. It's made on your device, in a few seconds or in the time it takes to play.
+**On a phone or tablet**, tap **Share**, then **Choose an app**: your phone's own share sheet opens, with Facebook, Instagram, TikTok, WhatsApp and every other app you have. On the way, a page on PicturePlayoff.com takes the picture to your apps. It isn't uploaded: it goes from one tab to the other, on your phone. Without internet, the arrow beside **Share** saves the picture instead.
 
-Then save it, and the sheet says what to do next on your device. On a phone, open Instagram, TikTok or any other app and pick it there. On an iPhone, press and hold a picture and tap **Save to Photos** (not Share, which only sends this page's address). On the computer running the game, **Share…** opens the computer's own share sheet, and a QR code opens the same picture on your phone. Your text is copied: paste it under your post.
+**On a computer**, click the network you want. On the computer running the game, your picture is copied and the site opens beside the game: start a post there and press Ctrl + V (on a Mac, ⌘ + V). X, Threads, WhatsApp and Telegram have your text in already. Instagram, TikTok and Reddit want a file, so the picture is saved to your downloads, and so are videos. **Copy** and **Save** work for any other site, and the QR code opens the same picture on your phone.
+
+- **PicturePlayoff border** adds the topic and a small PicturePlayoff.com line. **Just the picture** adds nothing. The preview shows exactly what you'll share.
+- A picture with music can also be a **Video with music**, which moves with it. Videos are made on your own device, in a few seconds or in the time it takes to play.
+- **Shape and text** has the rest: **Post** is made for the feed, **Story** fills a phone's screen, and **Chat** keeps the picture's own shape. You can change the words above the picture, and the text to post with it. Apps often leave that text out, so it's copied for you: paste it under your post.
 
 Ask the people in a picture before you post it, and switch on the app's label for AI pictures if it has one.
 

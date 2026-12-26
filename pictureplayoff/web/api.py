@@ -307,6 +307,8 @@ async def bootstrap(request: Request) -> Response:
         "hasAdminPin": ctx.settings.has_admin_pin,
         "lanUrls": [f"http://{address}:{port}" for address in lan_addresses()],
         "publicUrl": ctx.settings.env.get("PICTUREPLAYOFF_PUBLIC_URL", "").strip().rstrip("/"),
+        # The page that opens a phone's share sheet (static/js/share.js). None: the one on the game's own site.
+        "sharePage": ctx.settings.env.get("PICTUREPLAYOFF_SHARE_PAGE"),
         "providers": ctx.providers.status(),
         # Before the first game, Home shows what the game makes: example pictures from the style library.
         "examples": _first_run_examples(ctx) if not ctx.games.count_games() else [],
