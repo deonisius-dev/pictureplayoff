@@ -1,8 +1,9 @@
-# Builds the Windows and Mac installers, checks that they work, and publishes them.
+# Builds the Windows and Mac installers, checks that they work, and prepares their release.
 #
 # - Push a tag that matches the version in pictureplayoff/__init__.py, such as v1.2.0: the
-#   installers are built, tested and attached to a new GitHub release. That release is what the
-#   game's update check finds (config.RELEASES_REPOSITORY).
+#   installers are built, tested and attached to a draft of a GitHub release. The Mac installer is
+#   signed on the maintainer's own Mac, so it goes in before the draft is published. Once it is,
+#   the game's update check finds it (config.RELEASES_REPOSITORY).
 # - Or run it by hand (Actions → Installers → Run workflow) to get tested installers as build
 #   artifacts, without publishing anything.
 #
@@ -101,12 +102,18 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Publish the release
+      - name: Make the draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          (cd dist && sha256sum PicturePlayoff-* > "PicturePlayoff-$version-SHA256SUMS.txt")
+          cd dist
+          # No version in these names, so a link to the latest release's file never changes:
+          # …/releases/latest/download/PicturePlayoff-macOS.pkg (the README and pictureplayoff.com use them).
+          mv "PicturePlayoff-$version-Windows-Setup.exe" PicturePlayoff-Windows-Setup.exe
+          mv "PicturePlayoff-$version-macOS.pkg" PicturePlayoff-macOS.pkg
+          sha256sum PicturePlayoff-Windows-Setup.exe PicturePlayoff-macOS.pkg > "PicturePlayoff-$version-SHA256SUMS.txt"
+          cd ..
           notes=$(sed "s|REPOSITORY_URL|$GITHUB_SERVER_URL/$GITHUB_REPOSITORY|g" installers/release-notes.md)
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "PicturePlayoff $version" \
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "PicturePlayoff $version" \
             --notes "$notes" --generate-notes

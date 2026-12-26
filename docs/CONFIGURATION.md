@@ -40,7 +40,7 @@ However it's stopped, everything is saved, and open pages on other devices say t
 
 ## Installing without questions
 
-The Windows installer can run silently, for example to set up several computers: `PicturePlayoff-…-Windows-Setup.exe /S`. Add `/AllUsers` (as an administrator) to install for everyone who uses the computer, and `/D=D:\Games\PicturePlayoff` for another folder; `/D=` comes last, without quotes. (If that folder has other files in it, the game gets a PicturePlayoff folder inside.) The installer's exit code is 0 when it worked, and 740 when it needs an administrator. The uninstaller takes `/S` too, and then keeps the games. On a Mac, use `sudo installer -pkg PicturePlayoff-…-macOS.pkg -target /`.
+The Windows installer can run silently, for example to set up several computers: `PicturePlayoff-Windows-Setup.exe /S`. Add `/AllUsers` (as an administrator) to install for everyone who uses the computer, and `/D=D:\Games\PicturePlayoff` for another folder; `/D=` comes last, without quotes. (If that folder has other files in it, the game gets a PicturePlayoff folder inside.) The installer's exit code is 0 when it worked, and 740 when it needs an administrator. The uninstaller takes `/S` too, and then keeps the games. On a Mac, use `sudo installer -pkg PicturePlayoff-…-macOS.pkg -target /`.
 
 API keys are only entered on PicturePlayoff's setup page (Home's **Set it up now**, or **Set up** under **Settings → AI settings**). The game ignores `OPENAI_API_KEY`, `GEMINI_API_KEY` and other key variables in the environment.
 

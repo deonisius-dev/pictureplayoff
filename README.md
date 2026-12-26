@@ -2,7 +2,7 @@
 
 A picture tournament for the whole room. Everyone gets the same topic, describes the picture they imagine, and AI paints it. Then everybody votes, anonymously, for their favorite. After four rounds, the player with the most round wins is crowned champion.
 
-Play with friends and family on phones, tablets and laptops, add AI players with personalities of their own, and put the whole show on a TV.
+Play with friends and family on phones, tablets and laptops, add AI players with personalities of their own, and put the whole show on a TV. See a whole game night in two minutes at **[pictureplayoff.com](https://www.pictureplayoff.com)**.
 
 ![The round winner revealed on the big screen](docs/screenshots/tv-reveal.jpg)
 
@@ -25,15 +25,15 @@ Play with friends and family on phones, tablets and laptops, add AI players with
 
 The person running PicturePlayoff connects the AI once for everyone, in about 10 minutes. A Google account is the easiest; OpenAI or xAI Grok work too. A game costs about $2 with Google ([what it costs](docs/API_KEYS.md#what-it-costs)).
 
-1. **Install PicturePlayoff** from the [latest release](../../releases/latest). The installer brings everything the game needs.
+1. **Install PicturePlayoff.** The installer brings everything the game needs.
 
    | Computer | Download | Then |
    | --- | --- | --- |
-   | Windows 10 or 11 | `PicturePlayoff-…-Windows-Setup.exe` | Run it, and choose who it's for and which folder or drive it goes to. If SmartScreen says "Windows protected your PC", click **More info**, then **Run anyway**. |
-   | Mac with macOS 11 or newer | `PicturePlayoff-…-macOS.pkg` | Open it. If macOS blocks it: on macOS 15 or newer, click **Done**, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. On older versions, click **OK**, then right-click the file, choose **Open**, and **Open** again. |
+   | Windows 10 or 11 | [PicturePlayoff-Windows-Setup.exe](../../releases/latest/download/PicturePlayoff-Windows-Setup.exe) | Run it, and choose who it's for and which folder or drive it goes to. If SmartScreen says "Windows protected your PC", click **More info**, then **Run anyway**. |
+   | Mac with macOS 11 or newer | [PicturePlayoff-macOS.pkg](../../releases/latest/download/PicturePlayoff-macOS.pkg) | Open it and follow the installer. It's signed, and Apple has checked it. |
    | Linux | | [Run from the source code](#run-from-the-source-code). |
 
-   The warnings appear because the installers aren't signed with a paid developer certificate.
+   Windows warns because its installer isn't signed with a paid developer certificate yet. What's new and the files' checksums are with the [latest release](../../releases/latest).
 
 2. **Start it** from the Start menu (Windows) or the Applications folder (Mac). A small window shows how players join; closing it stops the game. Your browser opens PicturePlayoff in English; to use another language, pick it on the home page.
 3. **Connect the AI.** On the home page, press **Set it up now**. The setup page takes you through it one step at a time: get a key from Google, turn on payments if Google asks, and watch the game paint a test picture. ([Step-by-step guide](docs/API_KEYS.md))
@@ -86,7 +86,7 @@ When a new version is out, the home page says so on the computer running the gam
 On Linux, or to run the code directly, you need [Python](https://www.python.org/downloads/) 3.10 or newer (on Windows, tick **Add python.exe to PATH** while installing it).
 
 1. Download PicturePlayoff: **Code → Download ZIP** on GitHub, or `git clone`.
-2. Double-click `start.command` (Mac) or `start.bat` (Windows), or run `./start.sh`. If macOS blocks `start.command`, follow the Mac steps in the table above, or run `./start.sh` in Terminal instead.
+2. Double-click `start.command` (Mac) or `start.bat` (Windows), or run `./start.sh`. If macOS blocks `start.command`, run `./start.sh` in Terminal instead, or let it through: on macOS 15 or newer, click **Done**, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**; on older versions, right-click the file, choose **Open**, and **Open** again.
 
 The first start takes a minute to install what the game needs into a `.venv` folder. Then connect the AI and host a game as above. Options, Docker and where the data lives: [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 

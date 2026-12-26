@@ -82,7 +82,7 @@ Put new packs in `pictureplayoff/content/themes/` to ship them with the game (`t
 2. Add the release's notable changes to `CHANGELOG.md`.
 3. Raise `__version__` in `pictureplayoff/__init__.py`, commit, and push a matching tag (`v1.2.0`).
 
-GitHub Actions then tests the game, builds the Windows and Mac installers, tries both, and publishes them as a release, which the game's update check finds. To build the installers on your own computer, run `.venv/bin/python installers/build.py`. [installers/README.md](installers/README.md) explains how they work.
+GitHub Actions then tests the game, builds the Windows and Mac installers, tries both, and attaches them to a draft release. The signed Mac installer goes in before it's published ([how](installers/README.md#release-a-new-version)), and then the game's update check finds it. To build the installers on your own computer, run `.venv/bin/python installers/build.py`. [installers/README.md](installers/README.md) explains how they work.
 
 ## Reporting bugs
 

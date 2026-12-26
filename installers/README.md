@@ -19,7 +19,7 @@ Use the project's `.venv` Python: the build needs pip and Pillow, which it alrea
 .venv/bin/python installers/build.py macos      # just the Mac one
 ```
 
-The files land in `dist/`, with a `SHA256SUMS.txt`. A build takes under a minute once the downloads are cached in `build/cache`.
+The files land in `dist/`, with a `SHA256SUMS.txt`. In a release, their names carry no version (`PicturePlayoff-Windows-Setup.exe`, `PicturePlayoff-macOS.pkg`), so links to the latest ones never change. A build takes under a minute once the downloads are cached in `build/cache`.
 
 - **Windows installer:** needs NSIS's `makensis`, 3.12 or newer. It builds on a Mac (`brew install makensis`), on Windows (the installer from [nsis.sourceforge.io](https://nsis.sourceforge.io)) or on Linux (`sudo apt install nsis`, if your version of it is new enough). Older ones have security holes when an installer runs as an administrator, so the build refuses them.
 - **Mac installer:** needs a Mac with Xcode's command line tools (`xcode-select --install`).
@@ -42,14 +42,26 @@ That script answers no questions, so click through the installer once too, in a 
 
 1. Raise `__version__` in `pictureplayoff/__init__.py` (a plain `1.2.0`). It's the only place the version is written; `pyproject.toml` reads it from there.
 2. Commit, then tag and push: `git tag v1.2.0 && git push origin main v1.2.0`.
-3. The **Installers** workflow (`.github/workflows/installers.yml`) runs the tests, builds both installers, runs the checks above on a Windows machine and on a Mac, and publishes a GitHub release with both files and their checksums. The release text comes from `installers/release-notes.md`, followed by GitHub's list of changes.
+3. The **Installers** workflow (`.github/workflows/installers.yml`) runs the tests, builds both installers, runs the checks above on a Windows machine and on a Mac, and makes a draft of a GitHub release with both files and their checksums. The release text comes from `installers/release-notes.md`, followed by GitHub's list of changes.
+4. The workflow has no Apple certificate, so its Mac installer isn't signed. Replace it with one built and [signed](#signing-optional) on your Mac, then publish the release:
 
-To try the workflow without publishing, run it by hand from the Actions tab: the tested installers appear as downloadable artifacts. You can also build locally and upload the files to a release yourself: an unsigned build has neither your account name nor your folders in it.
+   ```bash
+   .venv/bin/python installers/build.py macos   # with the three signing variables set
+   .venv/bin/python installers/smoke_test.py dist/PicturePlayoff-1.2.0-macOS.pkg
+   mkdir dist/release && cd dist/release
+   cp ../PicturePlayoff-1.2.0-macOS.pkg PicturePlayoff-macOS.pkg
+   gh release download v1.2.0 --pattern '*-Windows-Setup.exe'
+   shasum -a 256 PicturePlayoff-Windows-Setup.exe PicturePlayoff-macOS.pkg > PicturePlayoff-1.2.0-SHA256SUMS.txt
+   gh release upload v1.2.0 PicturePlayoff-macOS.pkg PicturePlayoff-1.2.0-SHA256SUMS.txt --clobber
+   gh release edit v1.2.0 --draft=false
+   ```
+
+To try the workflow without publishing, run it by hand from the Actions tab: the tested installers appear as downloadable artifacts. An unsigned build has neither your account name nor your folders in it. A signed one shows the name on your certificate to anyone who looks.
 
 ## How updates reach players
 
 - **The update check.** `pictureplayoff/updates.py` asks GitHub for the latest release of `RELEASES_REPOSITORY` (in `pictureplayoff/config.py`, as `owner/name`) when the game starts, and once a day while it runs. When it's newer, the host computer's home page says so, also when it's open already, and Settings → About offers the download for that computer: the `-Windows-Setup.exe` or `-macOS.pkg` file of the release. The request carries nothing about the games or the players, and **Check for updates** in Settings → About (or `PICTUREPLAYOFF_UPDATE_CHECK=0`) turns it off. With `RELEASES_REPOSITORY` empty, there is no check at all. A fork sets its own repository there.
-- **Updating.** Players run the new installer. It closes a running game first (a Mac asks to), replaces the program and never touches their data. On Windows, the old version comes back if something goes wrong. Versions up to 1.5.7 can't be asked to close: someone has to close their window.
+- **Updating.** Players run the new installer. It closes a running game first (a Mac asks to), replaces the program and never touches their data. On Windows, the old version comes back if something goes wrong.
 - **Their data stays outside the program**, so updates and uninstalling leave it alone:
   - Windows: `%APPDATA%\PicturePlayoff` (the uninstaller has a box to delete it too, not ticked)
   - Mac: `~/Library/Application Support/PicturePlayoff`
@@ -98,7 +110,7 @@ The `.pkg` format (rather than a disk image to drag from) matters here: files in
 
 ## Signing (optional)
 
-Unsigned installers work, but Windows SmartScreen and macOS Gatekeeper warn about them first. The release notes and the README explain the clicks that get past the warning. To remove the warnings, sign the installers. This needs certificates PicturePlayoff doesn't have yet, so these hooks are untested:
+Unsigned installers work, but Windows SmartScreen and macOS Gatekeeper warn about them first. To remove the warnings, sign the installers. PicturePlayoff's releases have a signed and notarized Mac installer since 1.0.0. The Windows one isn't signed yet, so the release notes and the README explain the clicks that get past its warning, and its hook is untested:
 
 - **Windows:** set `PICTUREPLAYOFF_WINDOWS_SIGN_COMMAND` to a command that signs the file path it's given in place (for example a small script around `osslsigncode` or `signtool`). The build runs it on `PicturePlayoff.exe`, and NSIS on the installer and the uninstaller. [SignPath](https://signpath.org) signs open-source projects for free; Azure Artifact Signing (formerly Trusted Signing) is a low-cost option.
 - **Mac:** with an Apple Developer ID (a paid Apple Developer Program membership), set `PICTUREPLAYOFF_MACOS_APP_IDENTITY` ("Developer ID Application: …") to sign every binary with the hardened runtime, `PICTUREPLAYOFF_MACOS_INSTALLER_IDENTITY` ("Developer ID Installer: …") to sign the package, and `PICTUREPLAYOFF_MACOS_NOTARY_PROFILE` (a `xcrun notarytool store-credentials` profile) to notarize and staple it. The build then checks its work: `codesign --verify --strict` on the app, `pkgutil --check-signature` on the package (its certificate chain must reach Apple's root), and after notarizing, `spctl --assess --type install`, the check Gatekeeper makes when someone opens the download. If Apple refuses the package, the build prints Apple's log, which names each file it refused.
