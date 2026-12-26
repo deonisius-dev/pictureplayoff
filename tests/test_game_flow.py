@@ -67,6 +67,7 @@ from pictureplayoff.providers import (
     VoiceLimitReached,
     VoiceNotFound,
     VoiceProvider,
+    demo_provider,
 )
 from pictureplayoff.providers.demo_provider import DemoImageProvider, DemoTextProvider, DemoVoiceProvider, _scene_text
 from pictureplayoff.providers.elevenlabs_provider import ElevenLabsVoiceProvider
@@ -4635,6 +4636,8 @@ def test_ai_lines_read_aloud_have_audio_tags_that_only_their_voice_gets(data_dir
     """With a voice that acts out audio tags, AI players write the lines it reads aloud with them: their accent first,
     then a mood or a laugh. Everyone reads the lines without them, the other AI players too."""
     seen = _spy_on_ai_text(monkeypatch)
+    # The demo AI's moods are random, and a sigh that opens a second line is taken out (calm_opening_sounds): no sighs here.
+    monkeypatch.setattr(demo_provider, "DEMO_MOODS", [mood for mood in demo_provider.DEMO_MOODS if mood != "[sighs]"])
 
     async def scenario():
         ctx = await make_context(data_dir)
