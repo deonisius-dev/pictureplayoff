@@ -48,9 +48,9 @@ That script answers no questions, so click through the installer once too, in a 
    ```bash
    .venv/bin/python installers/build.py macos   # with the three signing variables set
    .venv/bin/python installers/smoke_test.py dist/PicturePlayoff-1.2.0-macOS.pkg
-   mkdir dist/release && cd dist/release
+   mkdir -p dist/release && cd dist/release
    cp ../PicturePlayoff-1.2.0-macOS.pkg PicturePlayoff-macOS.pkg
-   gh release download v1.2.0 --pattern '*-Windows-Setup.exe'
+   gh release download v1.2.0 --pattern '*-Windows-Setup.exe' --clobber
    shasum -a 256 PicturePlayoff-Windows-Setup.exe PicturePlayoff-macOS.pkg > PicturePlayoff-1.2.0-SHA256SUMS.txt
    gh release upload v1.2.0 PicturePlayoff-macOS.pkg PicturePlayoff-1.2.0-SHA256SUMS.txt --clobber
    gh release edit v1.2.0 --draft=false
