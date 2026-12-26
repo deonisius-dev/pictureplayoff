@@ -294,6 +294,16 @@ def test_each_network_opens_its_own_page_for_a_new_post(tmp_path):
 
 
 @needs_node
+def test_tiktok_opens_where_the_file_fits(tmp_path):
+    """Its page for videos takes no pictures, and the one for pictures no videos."""
+    pages = in_node(tmp_path, "networks.js", """
+      const { start } = lib.networkOf("tiktok");
+      console.log(JSON.stringify([false, true].map((video) => start({ text: "", link: "", topic: "", video }).url)));
+    """)
+    assert [parse_qs(urlsplit(page).query) for page in pages] == [{"tab": ["photo"]}, {}]
+
+
+@needs_node
 def test_a_text_is_weighed_as_x_counts_it(tmp_path):
     assert in_node(tmp_path, "networks.js", """
       console.log(JSON.stringify(["Mike turns 40", "“Так вышло”…", "周末下雨", "🎂", "see https://example.com/a/very/long/address?with=more now"].map(lib.weigh)));

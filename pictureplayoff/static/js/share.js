@@ -539,7 +539,7 @@ async function postOn(id) {
   if (!network || !file) return;
   const mine = work;
   const text = postText(share, network.room);
-  const start = network.start({ text, link: text.includes(ADDRESS) ? ADDRESS : "", topic: titleOf() });
+  const start = network.start({ text, link: text.includes(ADDRESS) ? ADDRESS : "", topic: titleOf(), video: isVideo(share) });
   const paste = network.paste && Boolean(file.png);
   const copying = paste ? copyPicture(file) : text && !start.text ? copyText(text) : null;
   // Chrome copies only for the page in front, so the copy goes first. Safari opens a window only in the click itself.
