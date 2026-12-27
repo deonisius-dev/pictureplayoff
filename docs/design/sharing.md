@@ -1,6 +1,6 @@
 # Sharing
 
-**Share** in the picture viewer, under a round's winner and under its video, posts a picture or a movie in as few taps as the device allows. The sheet is `static/js/share.js`, the cards are `lib/card.js`, the networks `lib/networks.js`, the way to a phone's apps `lib/handoff.js`, and the videos `lib/film.js` and `lib/mp4.js`. The cards and the videos are from 2026-12-24, the one button from 2026-12-26; the code wins over this page.
+**Share** in the picture viewer, under a round's winner and under its video, posts a picture or a movie in as few taps as the device allows. The sheet is `static/js/share.js`, the cards are `lib/card.js`, the networks `lib/networks.js`, and the videos `lib/film.js` and `lib/mp4.js`. The cards and the videos are from 2026-12-24, the one button from 2026-12-26; the code wins over this page.
 
 ## For someone who has never done it
 
@@ -11,19 +11,26 @@ People who tried the first version got lost at two points, and in their own word
 
 So it's written for the least experienced person at the table, and for everybody else it's still quick:
 
-- **The networks are in sight from the start**: a button for each on a computer, and their names on a phone's one **Share** button.
+- **The networks are in sight from the start**: a button for each on a computer, and Facebook and WhatsApp by name on a phone's one button.
 - **What's shared is ready when the sheet opens.** It starts as the picture, which takes a moment. A video gets ready by itself, and nobody is asked to make one: whichever button is clicked first starts it where a browser wants a click, and what was clicked goes on by itself once it's ready.
 - **One choice is in sight**: the PicturePlayoff border, or just the picture (or the movie) as it was made. The shape and the words, which few people change, are folded away.
 - **Everything says what has happened and what's next**, in whole sentences, at a size people can read, with words rather than symbols on the buttons.
 
 | Where | One tap | Then |
 | --- | --- | --- |
-| A phone or tablet on the Wi-Fi (`http://192.168…`) | hands the picture to the [share page](#the-share-page) on the game's site | **Choose an app** opens the phone's share sheet |
-| A phone or tablet over https | opens the phone's share sheet | pick the app |
-| A computer | saves the file and shows the steps for that network | [the steps](#a-computer-step-by-step) |
-| A phone without internet, or whose browser shares no files (Firefox on Android) | saves it | that phone's own steps, on the sheet |
+| A phone or tablet on the Wi-Fi (`http://192.168…`) | saves it | [its own steps](#a-phone-step-by-step), and it's posted like any photo |
+| A phone or tablet where the game is on https | opens the phone's own share sheet | pick the app |
+| A computer | saves it and shows the steps for that network | [the steps](#a-computer-step-by-step) |
 
-That's how other apps do it, too. Google and Apple both ask apps to use the phone's own sheet. On a computer the usual way is a link to a page that shows the picture, which needs a server with everybody's pictures on it (see [below](#what-the-networks-allow)); without one, it's a file to save and add. Canva, too, has a code there to go on with the phone.
+Google and Apple both ask apps to use the phone's own share sheet, so the game does where a browser lets it. On a computer the usual way is a link to a page that shows the picture, which needs a server with everybody's pictures on it (see [below](#what-the-networks-allow)); without one, it's a file to save and add.
+
+## Everything stays at home
+
+What people share goes from their game to their device, and from there to the app they pick. Nobody else is in between: no server, and not the game's own website either (decided 2026-12-26).
+
+The website could save phones the steps, and that was built and tried the same day. Browsers open a phone's share sheet on secure pages only, and phones join the game over http, so a small page on the game's site took the picture from the game's tab and opened the sheet there. It worked, and it was taken out before anybody had it: a game on people's own computers shouldn't need its maker's website, or hand it a picture of their friends, even if that never leaves the phone. `tests/test_share.py` keeps it that way.
+
+A certificate for the game's own address wouldn't help. Browsers trust none for a home address, so every phone would start with a warning.
 
 ## A computer, step by step
 
@@ -43,6 +50,17 @@ A click on a network saves the file and shows four short steps. The first is don
 
 A browser extension could put the file into the post by itself. One was tried the same day, and set aside: no other app asks people to install something in their browser just to share a picture.
 
+## A phone, step by step
+
+The button says what it does, **Save the picture**, and right under it what comes next: "Then post it from Facebook, WhatsApp or any other app". The steps use the phone's own words for its buttons, and the ones people need first are in view together.
+
+- **An iPhone, a picture:** press and hold it, then **Save to Photos**. It's the newest photo in every app. That menu's own **Share…** sends only an address (`blob:http://192.168…`), useless to anyone else, so the step warns about it.
+- **An iPhone, a video:** **Download**, then the small blue arrow beside the address, **Downloads**, and the video. It fills the screen without a single button, and that's where somebody would give up. So the step says that one tap brings the buttons, and that the one at the bottom right has the apps.
+- **An iPad, a video:** the same with other places. The arrow is a button of its own at the top right, it isn't blue, and it opens the list at once. The video's share button is at the top right, too.
+- **Android:** it's saved at once, and the apps show it among the photos. "Not there? Save it again" comes after the step where people look for it.
+
+The iPhone's and the iPad's steps were followed to the letter in the simulator (iOS 27.2), up to the list of apps. The button names in the other languages are Apple's own, from its system files.
+
 ## What the networks allow
 
 Checked in December 2026. **No network takes a picture from a web page's link.** Facebook takes the address of a public page and nothing else, X, Threads, WhatsApp and Telegram take a text, and Reddit a title. Posting for people (the networks' APIs) needs an app each network has approved, and Facebook has none for people's own profiles. So on a computer the picture travels as a file.
@@ -51,25 +69,16 @@ Putting each shared picture on a public server would save those steps, and it's 
 
 The logos are the networks' trademarks, drawn by [Simple Icons](https://simpleicons.org) (CC0), and only say which site a button opens. A network more is one entry in `lib/networks.js`.
 
-## The share page
-
-Browsers open a device's share sheet on secure pages only, and phones join the game over http. The game's site is secure, so the game opens a small page there and hands it the file from one tab to the other (`postMessage`). One tap there opens the phone's own share sheet. A page can't open it by itself (`NotAllowedError`, tried), so that tap has to stay.
-
-- **Nothing is uploaded.** The page's security policy (`connect-src 'none'`) lets it send nothing anywhere, and its code is short and [public](https://github.com/deonisius-dev/pictureplayoff_website/tree/main/site/share).
-- **The game sends the file to that site's address only**, and only once the page has said that it's there. `tests/test_share.py` guards this.
-- **The page takes files only from a game at home**: `localhost`, a private address, or a computer's own name. A page on the internet can't show its pictures under the game's address.
-- **Installed games are older than the page.** What they say to each other is in `lib/handoff.js`. Add to it, and never change what an older game sends or expects.
-- **Publish the page before a release that needs it.** When it doesn't open within 8 seconds, the sheet says so and offers to save the picture.
-- `PICTUREPLAYOFF_SHARE_PAGE` names another page, for a fork with a site of its own, or `0` for none.
-
 ## What browsers do
 
 What cost time, tried on 2026-12-26 in the iPhone simulator (iOS 27.2) and in Chrome 159:
 
 - **An iPhone gets the picture alone.** With a text beside it, an app that takes only pictures was gone from the share sheet (Preview, here). People also report that [Facebook and WhatsApp](https://developer.apple.com/forums/thread/665812) then post the text instead of the picture, and that Instagram [offers Stories](https://zenn.dev/tgfjt/articles/befba855ee4095) only with an empty title. The text is copied, to paste. Android gets both.
-- **Safari opens a window only in the click itself**: after waiting for the clipboard, it blocked it.
+- **Safari opens a window only in the click itself**: after waiting for something else, it blocked it.
 - **A window is opened with its address.** Given the address afterwards, Safari showed it in the game's own tab.
 - **Browsers copy pictures as PNG only**, and only on secure pages. The PNG is made ahead, so a click takes 0.2 seconds.
+- **An iPhone's press-and-hold menu** needs a `blob:` or `http:` picture that can't be selected as text: a `data:` one gets no menu.
+- **An iPhone's download** may start long after the tap that asked for it. Its question has a **View** as well, which only plays the video in the tab.
 - **The site's window ends where the steps begin**, so they stay in sight. Where that leaves less than 500 pixels, it's a new tab.
 
 ## The card
@@ -117,14 +126,6 @@ A picture with music is shared as a video of it moving with its music (`lib/move
 - **Safari's two mistakes.** It describes its video as full range when it isn't, which would show it washed out, so that is left out of the file. And it wraps the description of its AAC sound in the descriptors around it.
 - Waiting for an encoder with a `MessageChannel` starved it on Safari, and nothing ever finished. The code waits for its `dequeue` event.
 
-## Saved by hand on an iPhone
-
-Without the share page, an iPhone on the Wi-Fi keeps a picture or a video like this, tried in the simulator (iOS 27.2):
-
-- **A picture:** press and hold, then **Save to Photos**. That menu's own **Share…** sends the page's address, useless to anyone else, so the sheet warns about it. The picture has to be a `blob:` or `http:` address that can't be selected as text: a `data:` one gets no menu.
-- **A video:** a download asks **View** or **Download**. View only plays it in the tab. Download puts it behind the blue arrow by the address, where the file's share button has the apps and **Save Video**. A download may start long after the tap that asked for it.
-- The names of those buttons in each language are Apple's own, from the simulator's system files.
-
 ## Not tried yet
 
-A real iPhone and Android phone (the simulator has no hardware encoder, and none of the networks' apps), the steps on each network's site with someone signed in, **Show me** on Windows and Linux, Safari on a Mac, Edge on Windows, and videos longer than 30 seconds.
+A real iPhone or iPad (the simulator has no hardware encoder, and none of the networks' apps), any Android phone, the steps on each network's site with someone signed in, **Show me** on Windows and Linux, Safari on a Mac, Edge on Windows, and videos longer than 30 seconds.

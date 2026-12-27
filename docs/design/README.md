@@ -13,7 +13,7 @@ The code and its docstrings are the source of truth for names and numbers. When 
 | [music.md](music.md) | every picture's soundtrack, and Play all with music |
 | [pictures.md](pictures.md) | what the image model gets, the art style library, people in pictures, refused pictures |
 | [videos.md](videos.md) | winner videos, the Gallery's Movies, picture-in-picture |
-| [sharing.md](sharing.md) | sharing pictures and movies: one button, what the networks and browsers allow, the share page, the border, videos made in the browser |
+| [sharing.md](sharing.md) | sharing pictures and movies: the steps on a phone and on a computer, what the networks and browsers allow, the border, videos made in the browser |
 | [lounge.md](lounge.md) | the Lounge |
 | [lobby-and-setup.md](lobby-and-setup.md) | the host's lobby, remembered settings, topic decks, the setup page, the tour, key problems |
 | [installing.md](installing.md) | the installers' questions, the window of an installed copy, stopping the game |

@@ -56,6 +56,7 @@ const PATHS = {
   chevron: '<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>',
   // A panel on the right folding away to its side (the chat rail's button that hides it).
   collapse: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15M7.8 9l3 3-3 3"/>',
+  "iphone-share": '<path d="M12 15V3.2M8.2 6.8L12 3l3.8 3.8"/><path d="M8.8 10H7a1.6 1.6 0 0 0-1.6 1.6v7.3A1.6 1.6 0 0 0 7 20.5h10a1.6 1.6 0 0 0 1.6-1.6v-7.3A1.6 1.6 0 0 0 17 10h-1.8"/>',
   upload: '<path d="M12 16V4M7 8.5l5-5 5 5M5 19.5h14"/>',
   clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 2M9.5 3h5M12 3v2.5"/>',
   coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.7 9.4c-.4-.9-1.4-1.5-2.7-1.5-1.5 0-2.6.8-2.6 1.9 0 2.6 5.4 1.4 5.4 4.2 0 1.1-1.2 2-2.8 2-1.3 0-2.4-.6-2.8-1.5M12 6.2v1.7M12 16.1v1.7"/>',

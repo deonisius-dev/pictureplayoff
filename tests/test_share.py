@@ -1,8 +1,8 @@
 """Sharing (static/js/share.js): the parts that go wrong where nobody sees it.
 
 The browser writes the MP4 files people post by hand (lib/mp4.js), lays out the cards their pictures sit on
-(lib/card.js), knows where each network starts a post (lib/networks.js) and hands a file to the game's site
-(lib/handoff.js). None of them needs a page, so they run here in Node, where it's installed (GitHub's machines have it).
+(lib/card.js) and knows where each network starts a post (lib/networks.js). None of them needs a page, so they run here in
+Node, where it's installed (GitHub's machines have it).
 What the MP4 code wrote is read back by the few lines below, never by the code that wrote it.
 """
 
@@ -243,11 +243,10 @@ def test_a_topic_never_leaves_one_word_alone(tmp_path):
 
 
 def test_the_site_is_named_in_one_place():
-    """A fork with a site of its own changes SITE: no text on the card or under a post has the address in it, nor has the
-    page that opens a phone's share sheet."""
+    """A fork with a site of its own changes SITE: no text on the card or under a post has the address in it."""
     source = (LIB / "card.js").read_text(encoding="utf-8")
     assert re.search(r'export const SITE = "PicturePlayoff\.com";', source)
-    for file in (Path(config.STATIC_DIR) / "js" / "share.js", LIB / "networks.js", LIB / "handoff.js"):
+    for file in (Path(config.STATIC_DIR) / "js" / "share.js", LIB / "networks.js"):
         code = re.sub(r"^\s*//.*$", "", file.read_text(encoding="utf-8"), flags=re.M)
         assert "pictureplayoff.com" not in code.lower(), file.name
 
@@ -334,38 +333,12 @@ def test_a_text_is_weighed_as_x_counts_it(tmp_path):
     """) == [13, 13, 8, 2, 4 + 23 + 4]
 
 
-# ---------------------------------------------------------- the site's page
-@needs_node
-def test_a_file_only_goes_to_the_page_it_was_meant_for(tmp_path):
-    """The page on the game's site gets the file once it says it's there, addressed to that site alone; another window, or
-    that tab once it shows another site, gets nothing. And a page that never opens is noticed."""
-    said = in_node(tmp_path, "handoff.js", """
-      const page = { got: [], postMessage(data, origin) { this.got.push([data.pictureplayoff, data.file, data.lang, origin]); } };
-      const listeners = new Set();
-      let blocked = false;
-      globalThis.window = { open: (url, target) => (blocked ? null : Object.assign(page, { url, target })),
-        addEventListener: (_, listen) => listeners.add(listen), removeEventListener: (_, listen) => listeners.delete(listen) };
-      const timers = [];
-      globalThis.setTimeout = (run) => timers.push(run);
-      globalThis.clearTimeout = () => {};
-      const tell = (source, origin, data) => { for (const listen of [...listeners]) listen({ source, origin, data }); };
-      const heard = [];
-      const stop = lib.handOff("https://www.example.com/share/", { file: "the file", text: "", lang: "ru" }, (word) => heard.push(word));
-      tell({}, "https://www.example.com", { pictureplayoff: "ready" });
-      tell(page, "https://elsewhere.example", { pictureplayoff: "ready" });
-      tell(page, "https://www.example.com", "ready");
-      tell(page, "https://www.example.com", null);
-      const early = page.got.length;
-      timers[0]();
-      tell(page, "https://www.example.com", { pictureplayoff: "ready" });
-      tell(page, "https://www.example.com", { pictureplayoff: "shared" });
-      stop();
-      tell(page, "https://www.example.com", { pictureplayoff: "ready" });
-      blocked = true;
-      console.log(JSON.stringify({ url: page.url, target: page.target, early, got: page.got, heard, left: listeners.size,
-        blocked: lib.handOff("https://www.example.com/share/", { file: "the file" }, () => {}) }));
-    """)
-    assert (said["url"], said["target"]) == ("https://www.example.com/share/", "_blank")
-    assert said["early"] == 0 and said["got"] == [["share", "the file", "ru", "https://www.example.com"]]
-    assert said["heard"] == ["silent", "ready", "shared"], "slow to open is still open"
-    assert said["left"] == 0 and said["blocked"] is None
+# ------------------------------------------------------------ a local app
+def test_sharing_goes_through_nobody_elses_page():
+    """The game is a local app: what people share is between them and the app they pick. It opens a network's own site when
+    someone asks for that one, and no other address, least of all the game's own."""
+    share = (Path(config.STATIC_DIR) / "js" / "share.js").read_text(encoding="utf-8")
+    assert re.findall(r"window\.open\(([^,]+),", share) == ["startOf(share).url"]
+    assert not re.search(r"postMessage|<iframe|XMLHttpRequest|sendBeacon|WebSocket", share)
+    assert set(re.findall(r"\bfetch\(([^)]*)\)", share)) == {"url", "share.item.videoUrl"}, "its own pictures and movies"
+    assert re.findall(r"\bapi\.\w+\(\"([^\"]+)\"", share) == ["/api/share/show"], "and this computer's own folder"

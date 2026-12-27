@@ -2532,9 +2532,9 @@ body.is-watch .ov__topic { font-size: clamp(3rem, 8vw, 9rem); }
 .share__media { grid-area: 1 / 1; min-height: 0; -webkit-user-select: none; user-select: none; }
 video.share__media { background: #000; }
 .share__stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-/* Saving with press and hold, on an iPhone: the picture gets the room, and the menu isn't kept from it. */
+/* Saving with press and hold, on an iPhone: the menu isn't kept from it, and both steps are in sight under it. */
 .share__preview.is-held { height: auto; min-height: 0; }
-.share__preview.is-held .share__media { max-height: min(58vh, 560px); max-height: min(58dvh, 560px); }
+.share__preview.is-held .share__media { max-height: min(28vh, 340px); max-height: min(28dvh, 340px); }
 .share__preview.is-held .share__media { -webkit-touch-callout: default; }
 .share__options .seg--choice { display: flex; flex-wrap: nowrap; }
 .share__options .seg--choice .seg__opt { flex: 1 1 0; min-height: 44px; padding: 6px 8px; font-size: 0.95rem; line-height: 1.2; text-wrap: balance; }
@@ -2609,9 +2609,14 @@ video.share__media { background: #000; }
 .share__steps--big > li > p:first-child { padding-top: 5px; }
 .share__steps--big > li p { overflow-wrap: anywhere; text-wrap: pretty; }
 .share__steps--big .share__hint, .share__kept .share__hint { margin-top: 0; font-size: var(--step-0); }
-.share__steps--big .text-btn, .share__kept .text-btn { padding: 4px 0; font-size: var(--step-0); }
+.share__steps--big .text-btn, .share__kept .text-btn { padding: 4px 0; font-size: var(--step-0); text-align: left; }
 .share__steps--big .icon { vertical-align: -0.2em; }
 .share__step-title { font-weight: 700; }
+/* A phone's steps: the picture is only there to be recognized, so that they fit under it. */
+.share__grid--saved .share__preview:not(.is-held) { height: min(19vh, 220px); height: min(19dvh, 220px); min-height: 96px; }
+/* The arrow Safari shows once something is downloaded, as it looks there: beside the address on an iPhone, on its own on an iPad. */
+.share__arrow { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border: 0.09em solid currentColor; border-radius: 50%; font-size: 0.95em; font-weight: 700; line-height: 1; vertical-align: -0.14em; }
+.share__arrow.is-blue { border-color: #0A84FF; background: #0A84FF; color: #FFF; }
 .share__where { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .share__finish { display: flex; gap: 10px; align-items: flex-start; padding-left: 7px; font-size: 1.0625rem; font-weight: 700; line-height: 1.4; }
 .share__finish .icon { flex: none; margin: 2px 13px 0 0; color: var(--ok); }
@@ -2639,6 +2644,8 @@ video.share__media { background: #000; }
   .share__side { position: sticky; top: 0; }
   .share__preview, .share__preview.is-wide, .share__preview.is-held { height: min(66vh, 600px); height: min(66dvh, 600px); }
   .share__side:has(.share__phone) .share__preview { height: min(44vh, 440px); height: min(44dvh, 440px); }
+  .share__grid--saved .share__preview, .share__grid--saved .share__preview:not(.is-held) { height: auto; min-height: 0; }
+  .share__grid--saved .share__preview .share__media { max-height: min(56vh, 520px); max-height: min(56dvh, 520px); }
   .form-2col { grid-template-columns: 1fr 1.1fr; }
   .char-detail { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
   .key-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }

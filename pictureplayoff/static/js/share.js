@@ -7,11 +7,11 @@
 // as it was made. Whoever shares sees exactly what they post, nothing hidden is ever added to it, and each time the
 // sheet opens the border is picked again. A video starts being made at once.
 //
-// Then it's one button. Everything is made on this device (lib/card.js, lib/film.js) and handed over by the browser: the
-// game sends nothing anywhere. How depends on the device, and on the page's address (docs/design/sharing.md):
-// - A phone or a tablet opens its own share sheet, with every app on it. Browsers allow that on secure pages only, and a
-//   phone on the Wi-Fi opened the game over http: there, a small page on the game's site opens it (lib/handoff.js).
-//   Without internet the file is saved first, with the taps that takes on that phone, and picked in the app.
+// Everything is made on this device (lib/card.js, lib/film.js), and the game sends nothing anywhere: it's a local app, and
+// what people share is between them and the app they pick. How it gets there depends on the device (docs/design/sharing.md):
+// - A phone or a tablet saves it, and people post it like any photo of theirs: the sheet says how, one step at a time
+//   (savedStep). Browsers open a device's own share sheet on secure pages only, and phones on the Wi-Fi play over http.
+//   Where the game is on https, it's one tap: the share sheet, with every app on it.
 // - A computer has a button for each network (lib/networks.js). A site takes a picture there only as a file, so the file is
 //   saved, and the sheet leads on from there one step at a time: where the file is and what it's called, a button that opens
 //   the site, and what to click on it. People who had never done this got lost where a browser just saves a file, without a
@@ -23,7 +23,6 @@ import { button, choiceSeg, fold, logoMark, notice, qrImage, sameWifiOnly, share
 import { api } from "./lib/api.js";
 import { cardLayout, drawCard, drawPicture, fontOf, SHAPES, SITE, sizeOf } from "./lib/card.js";
 import { filmMovie, filmPicture, filmWay, loadSound } from "./lib/film.js";
-import { handOff } from "./lib/handoff.js";
 import { cls, html, raw } from "./lib/html.js";
 import { formatList, lang, t, tc, tm } from "./lib/i18n.js";
 import { icon } from "./lib/icons.js";
@@ -43,6 +42,7 @@ const agent = navigator.userAgent;
 const APPLE = /iP(hone|ad|od)/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1); // an iPad says it's a Mac
 const ANDROID = /Android/.test(agent);
 const HANDHELD = APPLE || ANDROID;
+const IPAD = APPLE && !/iP(hone|od)/.test(agent); // Safari and its videos have their buttons at the top there
 const SAFARI = /Safari/.test(agent) && !/Chrom|Edg|OPR|Android/.test(agent);
 const PASTE = /Mac/.test(agent) ? "⌘\u00a0+\u00a0V" : "Ctrl\u00a0+\u00a0V"; // the same in every language, and never split over two lines
 
@@ -104,7 +104,7 @@ export function openShare(item) {
   if (!item?.share) return;
   closeShare();
   for (const video of document.querySelectorAll("video")) video.pause();
-  work = { files: new Map(), failed: new Set(), urls: [], turn: 0, making: null, art: null, letGo: null };
+  work = { files: new Map(), failed: new Set(), urls: [], turn: 0, making: null, art: null };
   const as = item.videoUrl ? "movie" : "picture"; // a picture is ready at once, a video with its music a tap away
   setDraft("shareTitle", item.share.topic || "");
   delete state.ui.drafts.shareText;
@@ -118,7 +118,6 @@ export function openShare(item) {
 
 export function closeShare() {
   work?.making?.abort();
-  work?.letGo?.();
   const urls = work?.urls || [];
   setTimeout(() => urls.forEach((url) => URL.revokeObjectURL(url)), 60000); // a file may still be being saved
   work = null;
@@ -460,60 +459,31 @@ function download(share, name = "") {
 }
 
 // ------------------------------------------------------- a phone or a tablet
-// The page on the game's site that opens a phone's share sheet. PICTUREPLAYOFF_SHARE_PAGE names another one, for a fork
-// with a site of its own, or none.
-function sharePage() {
-  const page = state.boot?.sharePage ?? `https://www.${SITE.toLowerCase()}/share/`;
-  return /^(https:\/\/|http:\/\/localhost[:/])/.test(page) ? page : "";
-}
+// Whether the browser hands the file to the apps on this device: its share sheet, or a computer's own share menu.
+const canHandOver = (share) => {
+  if (!navigator.canShare) return false;
+  const file = fileOf(share);
+  return !file || navigator.canShare({ files: [file] });
+};
 
-// How a file gets to the apps here: from this page ("sheet"), from the site's ("page"), or saved by hand ("save").
-function handing(share) {
-  if (share.refused) return "save"; // the site's page said this browser shares no files
-  if (navigator.canShare) {
-    const file = fileOf(share);
-    return !file || navigator.canShare({ files: [file] }) ? "sheet" : "save";
-  }
-  return sharePage() && !window.isSecureContext && !/Firefox/.test(agent) ? "page" : "save"; // Android's Firefox shares no files
-}
-
-// Nothing here may wait before the share sheet or the site's page opens: a browser allows either only in the tap itself.
+// Nothing here may wait before the share sheet opens: a browser allows it only in the tap itself.
 async function send() {
   const share = state.ui.share;
   const file = share && fileOf(share);
   if (!file) return;
-  const way = handing(share);
-  if (way === "save") return save();
+  if (!canHandOver(share)) return save();
   const text = postText(share);
   if (text) copyText(text); // most apps leave it out: it's there to paste
-  if (way === "page") return sendByPage(file, text);
   // On an iPhone it's the picture alone. With a text beside it, the apps that only take pictures aren't offered, and
   // others post the text instead of the picture; the empty title is what gets Instagram to offer Stories.
   const data = { files: [file], title: "", ...(text && !APPLE ? { text } : {}) };
   try {
     await navigator.share(navigator.canShare(data) ? data : { files: [file] });
-    shared(text);
+    closeShare();
+    toast(text ? t("If the app left your text out, paste it: it's copied.") : t("Shared."));
   } catch (error) {
     if (error?.name !== "AbortError") save(); // the apps can't take it: saved, it can still be picked there
   }
-}
-
-function shared(text) {
-  closeShare();
-  toast(text ? t("If the app left your text out, paste it: it's copied.") : t("Shared."));
-}
-
-function sendByPage(file, text) {
-  const mine = work;
-  mine.letGo?.();
-  mine.letGo = handOff(sharePage(), { file, text, lang: lang() }, (word) => {
-    if (work !== mine) return;
-    if (word === "shared") shared("");
-    else if (word === "silent") update((s) => { s.ui.share.problem = t("{site} didn't open. Check that this device is online and try again, or save it instead.", { site: SITE }); });
-    else if (word === "refused") update((s) => Object.assign(s.ui.share, { refused: true, problem: t("This browser can't share it from here. Save it, and pick it in the app.") }));
-  });
-  if (mine.letGo) update((s) => { s.ui.share.problem = ""; });
-  else save();
 }
 
 // An iPhone keeps a picture from an http page only by its press-and-hold menu; anything else is a download.
@@ -528,10 +498,9 @@ function save() {
     requestAnimationFrame(() => document.querySelector(".share__kept")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
     return;
   }
-  const text = postText(share);
-  if (text) copyText(text);
   if (!heldToSave(share)) download(share);
   update((s) => { s.ui.share.step = "saved"; });
+  requestAnimationFrame(() => document.querySelector(".share .sheet__body")?.scrollTo(0, 0));
 }
 
 // --------------------------------------------------------------- a computer
@@ -664,12 +633,13 @@ export function shareSheet() {
     post: () => t("Share on {site}", { site: networkOf(share.site).name }),
     saved: () => t("Save it, then share it"),
   }[share.step]();
-  const back = (label, kind = "primary") => html`${button({ label, action: "share-back", kind: "ghost", iconName: "back" })}${button({ label: t("Done"), action: "share-close", kind })}`;
+  // Keys of their own: made over from the big yellow button that was there, they'd fade from yellow.
+  const back = (label, kind = "primary") => html`${button({ label, action: "share-back", kind: "ghost", iconName: "back", data: { key: "share-back" } })}${button({ label: t("Done"), action: "share-close", kind, data: { key: "share-done" } })}`;
   return sheetFrame({
     key: "share", className: "share", wide: true, title,
     body: { share: shareStep, post: siteSteps, saved: savedStep }[share.step](share),
     foot: { share: () => (HANDHELD ? phoneFoot(share) : ""), post: () => back(t("Share it somewhere else"), share.opened ? "primary" : "ghost"), // until then, the site's button is the main one
-      saved: () => back(t("Change something")) }[share.step](),
+      saved: () => back(t("Change something"), "ghost") }[share.step](),
   });
 }
 
@@ -704,8 +674,8 @@ function shareStep(share) {
 function phonePanel(item) {
   const address = HANDHELD ? "" : phoneAddress(item);
   if (!address) return "";
-  return html`<div class="share__phone">${qrImage(address, 116)}<p><strong>${t("Easier on your phone?")}</strong>
-      ${t("Point its camera at this square, and tap what comes up. All your apps are there.")}
+  return html`<div class="share__phone">${qrImage(address, 116)}<p><strong>${t("Rather use your phone?")}</strong>
+      ${t("Point its camera at this square, and tap what comes up. Your picture opens there, for any of your apps.")}
       ${sameWifiOnly() ? t("The phone has to be on the same Wi-Fi.") : ""}</p></div>`;
 }
 
@@ -729,8 +699,10 @@ const progress = (share) => html`<div class="share__progress" role="status"><spa
 function phoneFoot(share) {
   if (underway(share)) return progress(share);
   const ready = Boolean(made(share)) || Boolean(share.needsTap); // a tap gets it ready, and the next one shares it
-  const saving = isVideo(share) ? t("Save the video") : t("Save the picture");
-  if (handing(share) === "save") return button({ label: saving, action: "share-save", iconName: "download", big: true, block: true, disabled: !ready });
+  if (!canHandOver(share)) {
+    return button({ label: isVideo(share) ? t("Save the video") : t("Save the picture"), note: t("Then post it from Facebook, WhatsApp or any other app"),
+      action: "share-save", iconName: "download", big: true, block: true, disabled: !ready });
+  }
   return html`<div class="share__phone-foot">
       <button type="button" class="btn btn--primary btn--big btn--block btn--noted" data-action="share-send" ${ready ? "" : raw("disabled")}>
         <span class="btn__stack"><span class="share__go">${icon("share")} ${t("Share")}</span><small class="btn__note">${share.next === "send" && made(share) ? t("Your video is ready. Tap once more.") : t("Facebook, WhatsApp, Instagram…")}</small></span></button>
@@ -741,7 +713,7 @@ function phoneFoot(share) {
 function networks(share) {
   const ready = Boolean(made(share));
   const lost = failed(share);
-  const mail = navigator.canShare && handing(share) === "sheet"; // the computer's own share menu: its email, its messages…
+  const mail = canHandOver(share); // the computer's own share menu: its email, its messages…
   return html`<section class="share__post">
       <h3 class="share__label">${t("Where do you want to share it?")}</h3>
       <div class="share__nets">${NETWORKS.map(({ id, name, tile, ink, mark }) => html`<button type="button" class="${cls("share__net", lost && "is-off", share.next === id && "is-on")}"
@@ -793,8 +765,7 @@ function siteSteps(share) {
             ${network.after ? html`<p class="share__hint">${network.after(tm)}</p>` : ""}</li>
         </ol>
         <p class="share__finish">${icon("check")}<span>${network.chat ? t("That's it! Look it over, then send it there.") : t("That's it! Look it over, then post it there.")}</span></p>
-        ${text && !hasText ? fold({ key: "share-words", className: "share__details", label: t("Text for your post"), value: text.split("\n")[0],
-          body: html`<blockquote class="share__text">${text}</blockquote>${button({ label: t("Copy the text"), action: "share-copy", kind: "ghost", iconName: "copy" })}` }) : ""}
+        ${text && !hasText ? textFold(text) : ""}
       </div>
     </div>`;
 }
@@ -833,31 +804,46 @@ function shapes(share, names) {
 function notes(share) {
   const people = share.item.share.people || [];
   return html`<ul class="share__notes">
-      ${people.length ? html`<li>${icon("people")}<span>${t("In this picture: {names}. Make sure they're happy to be posted.", { names: formatList(people) })}</span></li>` : ""}
+      ${people.length ? html`<li>${icon("people")}<span>${isVideo(share)
+        ? t("In this video: {names}. Make sure they're happy to be posted.", { names: formatList(people) })
+        : t("In this picture: {names}. Make sure they're happy to be posted.", { names: formatList(people) })}</span></li>` : ""}
       <li>${icon("sparkle")}<span>${t("It was made with AI. If the site asks about that, say yes.")}</span></li>
     </ul>`;
 }
 
-// Saved on a phone that can't hand it to its apps: where it is now, and what's left to do.
+// A phone or a tablet that saves it: one step at a time, as on a computer. An iPhone needs a hand for each kind of file, in
+// the words on its own buttons; on Android it's saved already.
 function savedStep(share) {
-  const text = postText(share);
-  const held = heldToSave(share);
   const video = isVideo(share);
-  const where = held ? tm("Press and hold the picture, then tap <strong>Save to Photos</strong>. (Not Share: that only sends this page's address.)")
-    : APPLE ? tm("Tap <strong>Download</strong>. Then tap the blue arrow by the address, <strong>Downloads</strong>, and the video. Its share button has your apps, and <strong>Save Video</strong>.")
-      : tm("It's saved on this phone, in <strong>Downloads</strong>. Your apps show it among your photos.");
-  return html`<div class="share__grid">
-      <div class="share__side">${preview(share, { hold: held })}</div>
+  const text = postText(share);
+  const again = html`<button type="button" class="text-btn" data-action="share-save">${t("Not there? Save it again")}</button>`;
+  const add = t("Open Facebook, WhatsApp or any other app, and add it there like any photo of yours. It's the newest one.");
+  const arrow = html`<span class="${cls("share__arrow", !IPAD && "is-blue")}" aria-hidden="true">↓</span>`;
+  const sharing = html`<span role="img" aria-label="${t("Share")}">${icon("iphone-share")}</span>`;
+  const steps = heldToSave(share) ? html`<li><p>${tm("Press and hold the picture you see here. Then tap <strong>Save to Photos</strong>.")}</p>
+        <p class="share__hint">${tm("Not <strong>Share</strong>: that only sends the address of this page.")}</p></li>
+        <li><p>${add}</p></li>`
+    : APPLE ? html`<li><p>${tm("Tap <strong>Download</strong>.")}</p>${again}</li>
+        <li><p>${IPAD ? tm("Tap the small arrow {symbol} at the top right, then your video.", { symbol: arrow })
+          : tm("Tap the small blue arrow {symbol} beside the address, then <strong>Downloads</strong>, then your video.", { symbol: arrow })}</p></li>
+        <li><p>${IPAD ? tm("Tap the video once, and its buttons appear. Tap {symbol} at the top right, and pick Facebook, WhatsApp or any other app.", { symbol: sharing })
+          : tm("Tap the video once, and its buttons appear. Tap {symbol} at the bottom right, and pick Facebook, WhatsApp or any other app.", { symbol: sharing })}</p>
+          <p class="share__hint">${tm("Is your app not there? <strong>Save Video</strong> puts it with your photos.")}</p></li>`
+      : html`<li class="is-done"><p class="share__step-title">${video ? t("Your video is saved.") : t("Your picture is saved.")}</p>
+          <p>${t("It's among your photos, or in Downloads.")}</p></li>
+        <li><p>${add}</p>${again}</li>`;
+  return html`<div class="share__grid share__grid--saved">
+      <div class="share__side">${preview(share, { hold: heldToSave(share) })}</div>
       <div class="share__options">
-        <ol class="share__steps">
-          <li><p>${where}</p>${held ? "" : html`<button type="button" class="text-btn" data-action="share-save">${icon("download")} ${video ? t("Save the video again") : t("Save the picture again")}</button>`}</li>
-          <li><p>${APPLE && video ? t("Pick the app you want to post in: Instagram, TikTok, Facebook or any other.") : t("Open the app you want to post in and pick it there: Instagram, TikTok, Facebook or any other.")}</p></li>
-          ${text ? html`<li><p>${t("Paste your text under it: it's copied.")}</p><blockquote class="share__text">${text}</blockquote>
-            <button type="button" class="text-btn" data-action="share-copy">${icon("copy")} ${t("Copy the text again")}</button></li>` : ""}
-        </ol>
+        <ol class="share__steps share__steps--big">${steps}</ol>
+        ${text ? textFold(text) : ""}
       </div>
     </div>`;
 }
+
+// The words for a post, for whoever wants some.
+const textFold = (text) => fold({ key: "share-words", className: "share__details", label: t("Text for your post"),
+  body: html`<blockquote class="share__text">${text}</blockquote>${button({ label: t("Copy the text"), action: "share-copy", kind: "ghost", iconName: "copy" })}` });
 
 // ----------------------------------------------------------------- actions
 registerActions({
@@ -902,6 +888,6 @@ registerActions({
     arrive(site && !HANDHELD ? `[data-action=share-post][data-id=${site}]` : ".btn--primary");
   },
   "share-copy": async () => {
-    if (await copyText(postText(state.ui.share))) toast(HANDHELD ? t("Text copied.") : t("Copied. Click where you write on the site, and press {keys}.", { keys: PASTE }));
+    if (await copyText(postText(state.ui.share))) toast(HANDHELD ? t("Copied. Press and hold where you write, then tap Paste.") : t("Copied. Click where you write on the site, and press {keys}.", { keys: PASTE }));
   },
 });
