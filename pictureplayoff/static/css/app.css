@@ -2542,7 +2542,7 @@ video.share__media { background: #000; }
 .share__label { margin-bottom: 8px; font-size: var(--step-0); font-weight: 700; }
 /* The networks, as a phone's share sheet shows its apps: each one's own logo on a tile, with its name under it. */
 .share__nets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.share__net { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 2px 8px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--flood); font-size: var(--step--1); font-weight: 600; line-height: 1.2; }
+.share__net { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 2px 8px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--flood); font-size: 0.95rem; font-weight: 600; line-height: 1.2; }
 .share__net:hover { background: rgba(38, 70, 143, 0.45); }
 .share__net:active { transform: scale(0.96); }
 .share__net.is-on { border-color: var(--amber); background: rgba(255, 184, 28, 0.08); }
@@ -2551,14 +2551,10 @@ video.share__media { background: #000; }
 .share__net.is-off .share__tile { opacity: 0.4; }
 .share__net.is-off { color: var(--haze); }
 .share__post > .share__hint { margin-top: 8px; }
-.share__posted { display: flex; gap: 10px; margin-top: 10px; padding: 12px 14px; border: 1px solid rgba(59, 227, 139, 0.45); border-radius: var(--radius); background: rgba(59, 227, 139, 0.1); line-height: 1.45; }
-.share__posted > .icon { margin-top: 3px; color: var(--ok); }
-.share__posted.is-blocked { border-color: rgba(255, 184, 28, 0.4); background: rgba(255, 184, 28, 0.1); }
-.share__posted.is-blocked > .icon { color: var(--amber); }
-.share__posted p > .text-btn { padding: 0; font-size: inherit; }
-.share__posted p + p { margin-top: 4px; }
-.share__links { display: flex; flex-wrap: wrap; gap: 0 18px; }
-.share__links .text-btn { padding: 4px 0; font-size: var(--step--1); }
+/* Where a computer has put the file: a browser saves it without a word about it. */
+.share__kept { display: flex; gap: 10px; margin-top: 12px; padding: 14px 16px; border: 1px solid rgba(59, 227, 139, 0.45); border-radius: var(--radius); background: rgba(59, 227, 139, 0.1); line-height: 1.45; }
+.share__kept > .icon { flex: none; margin-top: 3px; color: var(--ok); }
+.share__kept > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
 .share__more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .share__more .btn { flex: 1 1 auto; min-height: 44px; padding: 0 12px; gap: 6px; font-size: 0.95rem; }
 .share__shape-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -2581,10 +2577,9 @@ video.share__media { background: #000; }
 .share__notes { display: flex; flex-direction: column; gap: 6px; }
 .share__notes li { display: flex; gap: 8px; align-items: flex-start; color: var(--haze); font-size: var(--step--1); line-height: 1.4; }
 .share__notes .icon { margin-top: 2px; color: var(--amber); }
-/* A phone's one button gets the room; the small one only keeps the file. */
-.share .sheet__foot { flex-wrap: nowrap; }
-.share__save { flex: none; width: 58px; min-height: 58px; padding: 0; }
-.share__save .icon { width: 1.5em; height: 1.5em; }
+/* A phone's one button gets the room; under it, words to keep the file instead. */
+.share__phone-foot { flex: 1 1 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.share__phone-foot .text-btn { min-height: 44px; font-size: var(--step-0); }
 .share .sheet__foot .btn--big { flex: 1 1 auto; min-width: 0; min-height: 58px; padding: 6px 12px; }
 .share__go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .share .sheet__foot .btn--block { flex: 1 1 100%; }
@@ -2601,11 +2596,30 @@ video.share__media { background: #000; }
 .share__steps { display: grid; gap: 14px; counter-reset: step; }
 .share__steps > li { position: relative; padding-left: 42px; min-height: 30px; counter-increment: step; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; line-height: 1.45; }
 .share__steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--amber); color: var(--night); font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; }
+.share__steps > li.is-done::before { content: "✓"; background: var(--ok); }
+/* A network on a computer, for someone who has never done this: full-size words, and at most one button a step. */
+.share__steps--big { gap: 18px; }
+/* In a narrow window the steps come first: the picture has been seen, and the phone is the other way. */
+@media (max-width: 639px) {
+  .share__grid--steps .share__side { order: 2; }
+  .share__grid--steps .share__preview { display: none; }
+}
+.share__steps--big > li { padding-left: 50px; min-height: 36px; gap: 8px; font-size: 1.0625rem; }
+.share__steps--big > li::before { width: 34px; height: 34px; font-size: 1.35rem; }
+.share__steps--big > li > p:first-child { padding-top: 5px; }
+.share__steps--big > li p { overflow-wrap: anywhere; text-wrap: pretty; }
+.share__steps--big .share__hint, .share__kept .share__hint { margin-top: 0; font-size: var(--step-0); }
+.share__steps--big .text-btn, .share__kept .text-btn { padding: 4px 0; font-size: var(--step-0); }
+.share__steps--big .icon { vertical-align: -0.2em; }
+.share__step-title { font-weight: 700; }
+.share__where { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.share__finish { display: flex; gap: 10px; align-items: flex-start; padding-left: 7px; font-size: 1.0625rem; font-weight: 700; line-height: 1.4; }
+.share__finish .icon { flex: none; margin: 2px 13px 0 0; color: var(--ok); }
 .share__text { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--night-deep); box-shadow: inset 0 0 0 1px var(--rail); color: var(--haze); font-size: var(--step--1); line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 .share__side { display: grid; gap: 16px; min-width: 0; }
-.share__phone { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: var(--radius); background: rgba(18, 39, 94, 0.5); color: var(--haze); font-size: var(--step--1); line-height: 1.4; }
-.share__phone .qr { flex: none; width: 104px; height: 104px; border-radius: 8px; }
-.share__phone strong { display: block; color: var(--flood); font-size: var(--step-0); }
+.share__phone { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: var(--radius); background: rgba(18, 39, 94, 0.5); color: var(--haze); font-size: 0.95rem; line-height: 1.4; }
+.share__phone .qr { flex: none; width: 116px; height: 116px; border-radius: 8px; }
+.share__phone strong { display: block; margin-bottom: 2px; color: var(--flood); font-size: var(--step-1); }
 
 /* --------------------------------------------------------------- breakpoints */
 @media (min-width: 640px) {

@@ -2,31 +2,52 @@
 
 **Share** in the picture viewer, under a round's winner and under its video, posts a picture or a movie in as few taps as the device allows. The sheet is `static/js/share.js`, the cards are `lib/card.js`, the networks `lib/networks.js`, the way to a phone's apps `lib/handoff.js`, and the videos `lib/film.js` and `lib/mp4.js`. The cards and the videos are from 2026-12-24, the one button from 2026-12-26; the code wins over this page.
 
-## One button
+## For someone who has never done it
 
-People who tried the first version found it confusing: that they could post to Facebook only showed up after they had saved the picture, and then the rest was up to them. So since 2026-12-26:
+People who tried the first version got lost at two points, and in their own words that's what this page is about (2026-12-26):
 
-- **The networks are in sight from the start**: a button for each on a computer, and their names under a phone's one **Share** button.
-- **What's shared is ready when the sheet opens.** It starts as the picture, which takes a moment; its video with music is one tap away. A winner video starts being made at once, with no button for it.
+- *"Something got downloaded somewhere, and I have no idea what to do."* A browser saves a file without a word about it.
+- *"I already created a video."* A picture with music plays in the game, so to people it's a video. A big button that said **Make the video** made them think they had missed something. And that they could post to Facebook at all only showed up after they had saved the picture.
+
+So it's written for the least experienced person at the table, and for everybody else it's still quick:
+
+- **The networks are in sight from the start**: a button for each on a computer, and their names on a phone's one **Share** button.
+- **What's shared is ready when the sheet opens.** It starts as the picture, which takes a moment. A video gets ready by itself, and nobody is asked to make one: whichever button is clicked first starts it where a browser wants a click, and what was clicked goes on by itself once it's ready.
 - **One choice is in sight**: the PicturePlayoff border, or just the picture (or the movie) as it was made. The shape and the words, which few people change, are folded away.
-- **The game does as much as the network allows, and says what's left** in one sentence.
+- **Everything says what has happened and what's next**, in whole sentences, at a size people can read, with words rather than symbols on the buttons.
 
 | Where | One tap | Then |
 | --- | --- | --- |
 | A phone or tablet on the Wi-Fi (`http://192.168…`) | hands the picture to the [share page](#the-share-page) on the game's site | **Choose an app** opens the phone's share sheet |
 | A phone or tablet over https | opens the phone's share sheet | pick the app |
-| The computer running the game (`localhost`), or any over https | copies the picture and opens the network beside the sheet | paste it with Ctrl + V |
-| The same, for a video, or where the site wants a file (Instagram, TikTok, Reddit) | saves the file and opens the network | add the file |
-| Another computer on the Wi-Fi | saves the file and opens the network | add the file |
+| A computer | saves the file and shows the steps for that network | [the steps](#a-computer-step-by-step) |
 | A phone without internet, or whose browser shares no files (Firefox on Android) | saves it | that phone's own steps, on the sheet |
 
-A computer also has **Copy**, **Save** and **More apps** (its own share sheet, where it has one), and a QR code that opens the same picture's sheet on a phone.
+That's how other apps do it, too. Google and Apple both ask apps to use the phone's own sheet. On a computer the usual way is a link to a page that shows the picture, which needs a server with everybody's pictures on it (see [below](#what-the-networks-allow)); without one, it's a file to save and add. Canva, too, has a code there to go on with the phone.
+
+## A computer, step by step
+
+A click on a network saves the file and shows four short steps. The first is done before anybody reads it:
+
+1. **Where the file is, and what it's called.** On the computer running the game, **Show me** opens the folder with the file marked in it. On another computer it says where the browser shows its downloads.
+2. **One big button opens the site**, beside the steps where there's room for both, so they stay in sight.
+3. **What to click there**, in the words on that site's own buttons, in the language people play in.
+4. **How to pick the file** in the window that opens.
+
+- **It isn't opened at once.** The new window would cover the steps before anybody had read them.
+- **The file, not the clipboard.** For a day, a click copied the picture, to paste with Ctrl + V. It's quicker where it works, but people report that Facebook takes a pasted picture in one browser and not in another, no video can be copied, and nobody sees that something was copied. A file works on every site, on every computer, and is what people do with their own photos. **Copy** is still there for those who like it.
+- **One file per choice.** The second network doesn't save it again, and another shape gets a name of its own (`… 2`), so the name in the steps is always the right one.
+- **Show me** (`folders.py`) never lists the Downloads folder, because macOS asks people for permission before a program may. It looks for the names a browser may have given the file (it adds a number to one that's taken) and shows the newest. Only a page on the computer itself can ask for it.
+- **Email or message** is the computer's own share menu, where it has one: Mail, Messages and AirDrop on a Mac.
+- The button names come from the sites' help pages, guides from late 2026 and two projects that fill in these forms ([SharkyClips](https://github.com/utkualsir/sharkyclips), [MultiPost](https://github.com/leaperone/MultiPost-Extension)). They change now and then: they're in `lib/networks.js`, one sentence per network.
+
+A browser extension could put the file into the post by itself. One was tried the same day, and set aside: no other app asks people to install something in their browser just to share a picture.
 
 ## What the networks allow
 
-Checked in December 2026. **No network takes a picture from a web page's link.** Facebook takes the address of a public page and nothing else, X, Threads, WhatsApp and Telegram take a text, and Reddit a title. Posting for people (the networks' APIs) needs an app each network has approved, and Facebook has none for people's own profiles. So on a computer the picture travels on the clipboard, or as a file.
+Checked in December 2026. **No network takes a picture from a web page's link.** Facebook takes the address of a public page and nothing else, X, Threads, WhatsApp and Telegram take a text, and Reddit a title. Posting for people (the networks' APIs) needs an app each network has approved, and Facebook has none for people's own profiles. So on a computer the picture travels as a file.
 
-Putting each shared picture on a public server would save that last paste: the link would show it. It would also mean keeping pictures of people's friends online and answering for them, so the game doesn't.
+Putting each shared picture on a public server would save those steps, and it's what most websites do: the link would show it. It would also mean keeping pictures of people's friends online and answering for them, so the game doesn't.
 
 The logos are the networks' trademarks, drawn by [Simple Icons](https://simpleicons.org) (CC0), and only say which site a button opens. A network more is one entry in `lib/networks.js`.
 
@@ -46,10 +67,10 @@ Browsers open a device's share sheet on secure pages only, and phones join the g
 What cost time, tried on 2026-12-26 in the iPhone simulator (iOS 27.2) and in Chrome 159:
 
 - **An iPhone gets the picture alone.** With a text beside it, an app that takes only pictures was gone from the share sheet (Preview, here). People also report that [Facebook and WhatsApp](https://developer.apple.com/forums/thread/665812) then post the text instead of the picture, and that Instagram [offers Stories](https://zenn.dev/tgfjt/articles/befba855ee4095) only with an empty title. The text is copied, to paste. Android gets both.
-- **Safari opens a window only in the click itself**: after waiting for the clipboard, it blocked it. So Safari copies and opens at once. Chrome copies only for the page in front, so there the copy goes first.
+- **Safari opens a window only in the click itself**: after waiting for the clipboard, it blocked it.
 - **A window is opened with its address.** Given the address afterwards, Safari showed it in the game's own tab.
 - **Browsers copy pictures as PNG only**, and only on secure pages. The PNG is made ahead, so a click takes 0.2 seconds.
-- **The site's window ends where the sheet's instructions begin**, so they stay in sight. Where that leaves less than 500 pixels, it's a new tab.
+- **The site's window ends where the steps begin**, so they stay in sight. Where that leaves less than 500 pixels, it's a new tab.
 
 ## The card
 
@@ -89,7 +110,7 @@ A picture with music is shared as a video of it moving with its music (`lib/move
 | Chrome and Edge on another device on the Wi-Fi, older iPhones | live: recorded while it plays | as long as the video, and a second or so |
 | Firefox | none (no AAC sound): the movie is shared as it is, and the music video isn't offered | |
 
-- **A recording needs a tap first**, because it plays sound. After a tap on **Share** it starts by itself, except on older iPhones, and on a page a QR code has just opened: there the sheet has **Make the video**.
+- **A recording needs a tap first**, because it plays sound. After a tap on **Share** it starts by itself, except on older iPhones, and on a page a QR code has just opened: there it starts with whichever button is tapped first.
 - The whole picture shows for 3 seconds before the camera moves (5 in the game): people scroll on sooner than players do. The video ends 0.8 seconds after the music has rung out, not after the file's silence.
 - **An encoder has to prove itself first.** The iPhone simulator's Safari says it encodes H.264 High and Main, takes four frames and never answers. So each kind gets eight frames and 1.2 seconds, and one that goes silent halfway is given up on for a recording.
 - **Every file is written by `lib/mp4.js`**, also what a browser recorded: Chrome records in fragments, which some apps refuse or show as 0 seconds long.
@@ -106,4 +127,4 @@ Without the share page, an iPhone on the Wi-Fi keeps a picture or a video like t
 
 ## Not tried yet
 
-A real iPhone and Android phone (the simulator has no hardware encoder, and none of the networks' apps), posting to the networks themselves, whether each site takes a pasted picture as its editor stands today, Safari on a Mac, Edge on Windows, and videos longer than 30 seconds.
+A real iPhone and Android phone (the simulator has no hardware encoder, and none of the networks' apps), the steps on each network's site with someone signed in, **Show me** on Windows and Linux, Safari on a Mac, Edge on Windows, and videos longer than 30 seconds.

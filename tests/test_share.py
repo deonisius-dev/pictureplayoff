@@ -262,6 +262,14 @@ def test_the_text_under_a_post_has_no_hashtags():
     assert not [text for text in texts if re.search(r"#\w", text)]
 
 
+def test_nobody_is_asked_to_make_a_video_they_already_have():
+    """A picture with music plays in the game, so to people it's a video already. "Make the video" (1.0.0) made them wonder
+    what they had missed: it gets ready by itself."""
+    share = (Path(config.STATIC_DIR) / "js" / "share.js").read_text(encoding="utf-8")
+    texts = re.findall(r'(?<![\w.$])tm?\("((?:[^"\\]|\\.)*)"', share)
+    assert len(texts) > 60 and not [text for text in texts if re.search(r"\b(make|making|create)\b", text, re.I) and "Make sure" not in text]
+
+
 # --------------------------------------------------------------- the networks
 HOSTS = {"facebook": "www.facebook.com", "instagram": "www.instagram.com", "tiktok": "www.tiktok.com", "x": "x.com",
          "whatsapp": "wa.me", "telegram": "t.me", "threads": "www.threads.com", "reddit": "www.reddit.com"}
@@ -271,7 +279,7 @@ POST = "Our topic: “Cats & dogs, 50% off?”.\nThis one won the vote.\n\nMade 
 @needs_node
 def test_each_network_opens_its_own_page_for_a_new_post(tmp_path):
     """A button opens the network's own site over https, never another page that passes people on. The text arrives
-    there as it was typed, or the button says that it's still to be pasted."""
+    there as it was typed, or the steps offer it to copy."""
     networks = in_node(tmp_path, "networks.js", f"""
       const post = {{ text: {json.dumps(POST)}, link: "https://example.com", topic: "Cats & dogs" }};
       console.log(JSON.stringify(lib.NETWORKS.map((network) => (
@@ -290,7 +298,23 @@ def test_each_network_opens_its_own_page_for_a_new_post(tmp_path):
         else:
             assert "text" not in query, network["id"]
         assert re.fullmatch(r"[Mm][\w\s.,-]+", network["mark"]) and network["name"], "a logo is a plain shape"
-    assert {network["id"] for network in networks if network["paste"]} == {"facebook", "x", "whatsapp", "telegram", "threads"}
+
+
+@needs_node
+def test_each_network_says_what_to_click_there(tmp_path):
+    """Its page isn't ours, and someone may never have posted a picture from a computer: they're told what to click, by
+    the network's name and in the language they play in."""
+    said = in_node(tmp_path, "networks.js", """
+      const tm = (text) => text;
+      console.log(JSON.stringify(lib.NETWORKS.map((network) => [network.name, ...[false, true].map((video) => network.there(tm, { video, symbol: "" })), network.after?.(tm) || ""])));
+    """)
+    assert len(said) == len(HOSTS)
+    for name, picture, video, after in said:
+        assert name in picture and name in video and re.search(r"\bclick\b", picture), name
+        for path in sorted((Path(config.STATIC_DIR) / "locales").glob("*.json")):
+            words = json.loads(path.read_text(encoding="utf-8"))["Sharing"]
+            assert all(name in words[text] for text in (picture, video)), f"{name} in {path.stem}"
+            assert not after or words[after] != after, f"{name} in {path.stem}"
 
 
 @needs_node

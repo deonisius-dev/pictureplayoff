@@ -14,7 +14,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, Response
 from starlette.routing import Route
 
-from .. import __version__, config, i18n
+from .. import __version__, config, folders, i18n
 from ..content.prompts import DEFAULT_ART_STYLE_SYSTEM_INSTRUCTION
 from ..custom_ai.contract import JOBS, REQUIRED_JOBS
 from ..events import PICTURES, SETTINGS
@@ -227,6 +227,10 @@ class LoungeMusicBody(BaseModel):
 
 class SettingsBody(BaseModel):
     values: dict[str, Any]
+
+
+class SavedFileBody(BaseModel):
+    name: str = Field(max_length=200)  # as the page saved it
 
 
 class CustomCheckBody(BaseModel):
@@ -954,23 +958,29 @@ async def create_custom_ai(request: Request) -> Response:
 async def show_custom_ai(request: Request) -> Response:
     """Open the custom AI folder in Finder or Explorer, on this computer."""
     require_this_computer(request)
-    import os
-    import subprocess
-    import sys
-
     folder = ctx_of(request).providers.custom.folder
     if folder is None or not folder.is_dir():
         raise ApiError(Msg("There's no custom AI folder yet."))
     try:
-        if sys.platform == "darwin":
-            subprocess.Popen(["open", str(folder)])
-        elif os.name == "nt":
-            os.startfile(str(folder))  # type: ignore[attr-defined]
-        else:
-            subprocess.Popen(["xdg-open", str(folder)])
+        folders.open_folder(folder)
     except OSError as exc:
         raise ApiError(Msg("The folder couldn't be opened here. It's at {path}", path=str(folder))) from exc
     return ok({"opened": True})
+
+
+@api
+async def show_saved_file(request: Request) -> Response:
+    """Show a picture or a video that a browser on this computer has just saved, in its Downloads folder. ``name`` in the
+    answer is what the file is really called, or "" when only the folder could be opened."""
+    require_this_computer(request)
+    body = await parse_body(request, SavedFileBody)
+    if not folders.is_file_name(body.name):
+        raise ApiError(Msg("That isn't the name of a file."))
+    try:
+        name = await asyncio.to_thread(folders.show_file, await asyncio.to_thread(folders.downloads), body.name)
+    except OSError as exc:
+        raise ApiError(Msg("The folder couldn't be opened here. Look for {name} in Downloads.", name=body.name)) from exc
+    return ok({"name": name})
 
 
 @api
@@ -1806,6 +1816,7 @@ ROUTES = [
     Route("/api/characters/{character_id}/memory", reset_character_memory, methods=["DELETE"]),
     Route("/api/games", list_games),
     Route("/api/gallery/pictures", gallery_pictures),
+    Route("/api/share/show", show_saved_file, methods=["POST"]),
     Route("/api/gallery/movies", gallery_movies),
     Route("/api/games/{game_id}", get_game),
     Route("/api/games/{game_id}", delete_game, methods=["DELETE"]),

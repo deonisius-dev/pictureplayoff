@@ -12,12 +12,15 @@
 // - A phone or a tablet opens its own share sheet, with every app on it. Browsers allow that on secure pages only, and a
 //   phone on the Wi-Fi opened the game over http: there, a small page on the game's site opens it (lib/handoff.js).
 //   Without internet the file is saved first, with the taps that takes on that phone, and picked in the app.
-// - A computer has a button for each network (lib/networks.js): its site opens beside the sheet with the picture copied,
-//   to paste into the post, or saved, where a site wants a file.
+// - A computer has a button for each network (lib/networks.js). A site takes a picture there only as a file, so the file is
+//   saved, and the sheet leads on from there one step at a time: where the file is and what it's called, a button that opens
+//   the site, and what to click on it. People who had never done this got lost where a browser just saves a file, without a
+//   word about it.
 //
 // Only pictures whose round is over can be shared, and those of the Lounge: an item of the picture viewer with `share`
 // ({ id, topic, won, people, page }) has the button, any other its plain download.
 import { button, choiceSeg, fold, logoMark, notice, qrImage, sameWifiOnly, shareBase, sheetFrame, spinner } from "./components.js";
+import { api } from "./lib/api.js";
 import { cardLayout, drawCard, drawPicture, fontOf, SHAPES, SITE, sizeOf } from "./lib/card.js";
 import { filmMovie, filmPicture, filmWay, loadSound } from "./lib/film.js";
 import { handOff } from "./lib/handoff.js";
@@ -26,7 +29,7 @@ import { formatList, lang, t, tc, tm } from "./lib/i18n.js";
 import { icon } from "./lib/icons.js";
 import { findFocus, listen, planMoves } from "./lib/moves.js";
 import { networkOf, NETWORKS, weigh } from "./lib/networks.js";
-import { copyText, sleep, storage } from "./lib/util.js";
+import { copyText, storage } from "./lib/util.js";
 import { draft, registerActions, setDraft, state, toast, update } from "./state.js";
 
 const STILL_SECONDS = 3; // a shared video holds the whole picture this long first (5 in the game): people scroll on
@@ -106,7 +109,7 @@ export function openShare(item) {
   setDraft("shareTitle", item.share.topic || "");
   delete state.ui.drafts.shareText;
   update((s) => {
-    s.ui.share = { item, as, shape: shapeFor(as), signed: true, step: "share", way: undefined, preview: "", progress: null, problem: "", posted: null };
+    s.ui.share = { item, as, shape: shapeFor(as), signed: true, step: "share", way: undefined, preview: "", progress: null, problem: "", next: null, site: "", opened: "" };
     s.ui.menuOpen = false;
   });
   if (item.videoUrl || item.musicUrl) lookForWay();
@@ -136,7 +139,7 @@ async function lookForWay() {
   const lost = !way && state.ui.share.as === "film"; // a browser that can't make videos: the picture instead
   update((s) => {
     s.ui.share.way = way;
-    if (lost) Object.assign(s.ui.share, { as: "picture", shape: shapeFor("picture"), problem: t("This browser can't make a video with the music. You can share the picture, or open this page in Chrome, Edge or Safari.") });
+    if (lost) Object.assign(s.ui.share, { as: "picture", shape: shapeFor("picture"), problem: t("This browser can't add the music. You can share the picture, or open this page in Chrome, Edge or Safari.") });
   });
   if (lost || isVideo(state.ui.share)) redraw({ keepProblem: true });
 }
@@ -144,7 +147,7 @@ async function lookForWay() {
 function change(values) {
   if (!state.ui.share) return;
   stopMaking(); // what's picked now is something else
-  update((s) => Object.assign(s.ui.share, values, { problem: "", posted: null, needsTap: false }));
+  update((s) => Object.assign(s.ui.share, values, { problem: "", kept: false, needsTap: false, next: null }));
   redraw();
 }
 
@@ -291,6 +294,7 @@ async function redraw({ keepProblem = false } = {}) {
     if (stale()) return;
     update((s) => { s.ui.share.preview = still.url; if (!keepProblem) s.ui.share.problem = ""; });
     if (isVideo(share) && !mine.files.has(key) && !mine.failed.has(key)) makeVideo();
+    else goOn();
   } catch (error) {
     if (stale()) return;
     mine.failed.add(key);
@@ -322,7 +326,7 @@ function stopMaking() {
 }
 
 // A video that's recorded as it plays has sound, which a browser starts only after a tap: a page that a QR code has just
-// opened has had none, and an iPhone wants it right before.
+// opened has had none, and an iPhone wants it right before. It waits for whichever button is tapped first (onceReady).
 const wantsTap = (way) => way === "live" && (APPLE || SAFARI || navigator.userActivation?.hasBeenActive === false);
 
 async function makeVideo({ tapped = false } = {}) {
@@ -363,15 +367,34 @@ async function makeVideo({ tapped = false } = {}) {
     console.warn("The video couldn't be made:", error);
     mine.failed.add(key);
     problem = error?.name === "NotReadableError" ? t("The video stopped because this page wasn't on screen. Keep it open until the video is done.")
-      : t("The video couldn't be made on this device. Try again, or share the picture.");
+      : t("Your video didn't work on this device. Try again, or share the picture.");
   } finally {
     screen?.release().catch(() => {});
     if (current()) {
       mine.making = null;
       mine.stage = null;
       update((s) => Object.assign(s.ui.share, { progress: null, problem }));
+      goOn();
     }
   }
+}
+
+// What someone asked for while the file was still getting ready goes on by itself once it is. The apps on this device are
+// the exception: a browser opens its share sheet only right after a tap.
+function onceReady(next, act) {
+  const { share } = state.ui;
+  if (!share || failed(share)) return undefined; // the notice above says why
+  if (made(share)) return act();
+  update((s) => { s.ui.share.next = next; });
+  return share.needsTap ? makeVideo({ tapped: true }) : undefined;
+}
+
+function goOn() {
+  const { next } = state.ui.share;
+  if (!next || next === "send" || !made(state.ui.share)) return; // its button says that one more tap does it
+  update((s) => { s.ui.share.next = null; });
+  if (next === "save") save();
+  else postOn(next);
 }
 
 // How the picture moves with its music, as it does in the picture viewer (motion.js), only sooner.
@@ -426,11 +449,11 @@ function fileOf(share) {
   return blob ? new File([blob], fileName(share, typeOf(share, blob)), { type: typeOf(share, blob) }) : null;
 }
 
-function download(share) {
+function download(share, name = "") {
   const file = made(share);
   const link = document.createElement("a");
   link.href = file.url;
-  link.download = fileName(share, typeOf(share, file.blob));
+  link.download = name || fileName(share, typeOf(share, file.blob));
   document.body.append(link);
   link.click();
   link.remove();
@@ -500,8 +523,9 @@ function save() {
   const share = state.ui.share;
   if (!share || !made(share)) return;
   if (!HANDHELD) {
-    download(share);
-    toast(t("Saved. It's in your downloads."));
+    keep();
+    update((s) => { s.ui.share.kept = true; });
+    requestAnimationFrame(() => document.querySelector(".share__kept")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
     return;
   }
   const text = postText(share);
@@ -511,6 +535,82 @@ function save() {
 }
 
 // --------------------------------------------------------------- a computer
+// The files saved while this page is open, by what they show: { name, real }, the name each was given here and, once the
+// folder has been looked into, the one it has there (a browser adds a number to a name that's taken). One that's there
+// already isn't saved again for the next network, and two different ones never have the same name.
+const kept = new Map();
+const keptKey = (share) => `${share.item.share.id} ${keyOf(share)}`;
+const stemOf = (name) => name.replace(/\.\w+$/, "");
+
+function keptName(share) {
+  const { name = "", real = "" } = kept.get(keptKey(share)) || {};
+  return stemOf(real || name);
+}
+
+function keep({ again = false } = {}) {
+  const { share } = state.ui;
+  const before = kept.get(keptKey(share));
+  if (before && !again) return;
+  let name = before?.name;
+  if (!name) {
+    name = fileName(share, typeOf(share, made(share).blob));
+    const stem = stemOf(name);
+    const taken = new Set([...kept.values()].map((one) => stemOf(one.name)));
+    for (let number = 2; taken.has(stemOf(name)); number += 1) name = name.replace(/^.*(?=\.\w+$)/, () => `${stem} ${number}`);
+  }
+  update(() => { kept.set(keptKey(share), { name, real: "" }); });
+  download(share, name);
+}
+
+// On the computer running the game, which can open its own folder: with the file marked in it.
+async function showSaved() {
+  const one = kept.get(keptKey(state.ui.share));
+  try {
+    const { name } = await api.post("/api/share/show", { name: one.name });
+    update(() => { one.real = name; });
+    toast(name ? t("The folder is open, with your file marked in it.") : t("Your Downloads folder is open. Look for the newest file."));
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+// One network, step by step (siteSteps). The first step is done before anybody reads it.
+function postOn(id) {
+  keep();
+  update((s) => Object.assign(s.ui.share, { step: "post", site: id, opened: "" }));
+  arrive("[data-action=share-site]");
+}
+
+// Another step of the sheet starts at its top, with the keyboard on the button that comes next.
+const arrive = (next) => requestAnimationFrame(() => {
+  document.querySelector(".share .sheet__body")?.scrollTo(0, 0);
+  document.querySelector(`.share ${next}`)?.focus({ preventScroll: true });
+});
+
+const startOf = (share) => {
+  const text = postText(share, networkOf(share.site).room);
+  return networkOf(share.site).start({ text, link: text.includes(ADDRESS) ? ADDRESS : "", topic: titleOf(), video: isVideo(share) });
+};
+
+function openSite() {
+  const { share } = state.ui;
+  const beside = roomBeside();
+  const page = window.open(startOf(share).url, "_blank", beside); // with its address: Safari gave one set afterwards to the game's own tab
+  if (page) page.opener = null; // the site can't reach back into the game
+  update((s) => { s.ui.share.opened = !page ? "blocked" : beside ? "beside" : "tab"; });
+}
+
+// Where a network's site goes: a window that ends where the steps begin, where the screen has room for both, so that they
+// stay in sight; otherwise "", a new tab.
+const SITE_WIDTH = [500, 900]; // at least, and at most
+function roomBeside() {
+  const { availLeft = 0, availTop = 0, availHeight } = window.screen;
+  const options = document.querySelector(".share__options")?.getBoundingClientRect().left || 0;
+  const edge = Math.round(window.screenX + (window.outerWidth - window.innerWidth) / 2 + options - 14);
+  const width = Math.min(SITE_WIDTH[1], edge - availLeft);
+  return width >= SITE_WIDTH[0] ? `popup,width=${width},height=${availHeight - 60},left=${edge - width},top=${availTop + 10}` : "";
+}
+
 // A browser copies pictures as PNG only, and on secure pages only: this computer itself, or https.
 const canCopyPictures = () => !HANDHELD && typeof ClipboardItem === "function" && Boolean(navigator.clipboard?.write);
 
@@ -528,42 +628,6 @@ async function copyPicture(file) {
     console.warn("The picture couldn't be copied:", error);
     return false;
   }
-}
-
-// One click on a network: the picture is copied (or saved, where a site wants a file), and the site opens on a new post,
-// with the text in it where it takes one. What's left to do is on the sheet, beside it (postedNote).
-async function postOn(id) {
-  const share = { ...state.ui.share };
-  const network = networkOf(id);
-  const file = made(share);
-  if (!network || !file) return;
-  const mine = work;
-  const text = postText(share, network.room);
-  const start = network.start({ text, link: text.includes(ADDRESS) ? ADDRESS : "", topic: titleOf(), video: isVideo(share) });
-  const paste = network.paste && Boolean(file.png);
-  const copying = paste ? copyPicture(file) : text && !start.text ? copyText(text) : null;
-  // Chrome copies only for the page in front, so the copy goes first. Safari opens a window only in the click itself.
-  if (copying && !SAFARI) await Promise.race([copying, sleep(1500)]);
-  const opened = openBeside(start.url);
-  const copied = Boolean(copying && await copying);
-  if (!paste || !copied) download(share);
-  if (work !== mine) return;
-  update((s) => { s.ui.share.posted = { id, url: start.url, opened, pasted: paste && copied, hasText: start.text, textCopied: !paste && copied }; });
-}
-
-// A network's site in a window beside the sheet, where the screen has room for both, so that what's left to do stays in
-// sight; otherwise in a new tab. False when the browser blocked it.
-const SITE_WIDTH = [500, 900]; // at least, and at most
-function openBeside(url) {
-  const { availLeft = 0, availTop = 0, availHeight } = window.screen;
-  const options = document.querySelector(".share__options")?.getBoundingClientRect().left || 0;
-  const edge = Math.round(window.screenX + (window.outerWidth - window.innerWidth) / 2 + options - 14);
-  const width = Math.min(SITE_WIDTH[1], edge - availLeft);
-  const beside = width >= SITE_WIDTH[0] ? `popup,width=${width},height=${availHeight - 60},left=${edge - width},top=${availTop + 10}` : "";
-  const page = window.open(url, "_blank", beside); // with its address: Safari gave one set afterwards to the game's own tab
-  if (!page) return false;
-  page.opener = null; // the site can't reach back into the game
-  return true;
 }
 
 // ------------------------------------------------------------- another device
@@ -595,13 +659,17 @@ export const shareButton = ({ label, action, data = {} }) => button({ label, act
 export function shareSheet() {
   const share = state.ui.share;
   if (!share) return "";
-  const saved = share.step === "saved";
+  const title = {
+    share: () => (share.as === "movie" ? t("Share this movie") : t("Share this picture")),
+    post: () => t("Share on {site}", { site: networkOf(share.site).name }),
+    saved: () => t("Save it, then share it"),
+  }[share.step]();
+  const back = (label, kind = "primary") => html`${button({ label, action: "share-back", kind: "ghost", iconName: "back" })}${button({ label: t("Done"), action: "share-close", kind })}`;
   return sheetFrame({
-    key: "share", className: "share", wide: true,
-    title: saved ? t("Now post it") : share.as === "movie" ? t("Share this movie") : t("Share this picture"),
-    body: saved ? savedStep(share) : shareStep(share),
-    foot: saved ? html`${button({ label: t("Change something"), action: "share-back", kind: "ghost", iconName: "back" })}${button({ label: t("Done"), action: "share-close" })}`
-      : HANDHELD ? phoneFoot(share) : "",
+    key: "share", className: "share", wide: true, title,
+    body: { share: shareStep, post: siteSteps, saved: savedStep }[share.step](share),
+    foot: { share: () => (HANDHELD ? phoneFoot(share) : ""), post: () => back(t("Share it somewhere else"), share.opened ? "primary" : "ghost"), // until then, the site's button is the main one
+      saved: () => back(t("Change something")) }[share.step](),
   });
 }
 
@@ -616,12 +684,9 @@ function preview(share, { hold = false } = {}) {
 
 function shareStep(share) {
   const { item } = share;
-  const phone = HANDHELD ? "" : phoneAddress(item);
   const plainOnly = item.videoUrl && share.way === ""; // a movie, in a browser that can't put a border on one
   return html`<div class="share__grid">
-      <div class="share__side">${preview(share)}
-        ${phone ? html`<div class="share__phone">${qrImage(phone, 104)}<p><strong>${t("Rather post from your phone?")}</strong> ${sameWifiOnly() ? t("Scan this with a phone on the same Wi-Fi: it opens there, ready to share.") : t("Scan this with your phone: it opens there, ready to share.")}</p></div>` : ""}
-      </div>
+      <div class="share__side">${preview(share)}${phonePanel(item)}</div>
       <div class="share__options">
         ${share.problem ? notice("warn", share.problem, failed(share) ? button({ label: t("Try again"), action: "share-make", kind: "ghost", iconName: "refresh" }) : "") : ""}
         ${plainOnly ? notice("info", t("This browser can't add the border to a movie. You can share it as it is, or open this page in Chrome, Edge or Safari.")) : ""}
@@ -635,6 +700,15 @@ function shareStep(share) {
     </div>`;
 }
 
+// A phone has the apps, and hands them the picture by itself: the easiest way, for whoever has one at hand.
+function phonePanel(item) {
+  const address = HANDHELD ? "" : phoneAddress(item);
+  if (!address) return "";
+  return html`<div class="share__phone">${qrImage(address, 116)}<p><strong>${t("Easier on your phone?")}</strong>
+      ${t("Point its camera at this square, and tap what comes up. All your apps are there.")}
+      ${sameWifiOnly() ? t("The phone has to be on the same Wi-Fi.") : ""}</p></div>`;
+}
+
 // With the border or without: the one choice everybody sees.
 function border(share) {
   const plain = { picture: t("Just the picture"), film: t("Just the video"), movie: t("Just the movie") }[share.as];
@@ -646,61 +720,82 @@ function border(share) {
     </div>`;
 }
 
-const progress = (share) => html`<div class="share__progress" role="status"><span>${t("Making the video… {percent}%", { percent: share.progress || 0 })}</span>
+const progress = (share) => html`<div class="share__progress" role="status"><span>${t("Getting your video ready… {percent}%", { percent: share.progress || 0 })}</span>
     <span class="share__bar" aria-hidden="true"><span style="width:${share.progress || 0}%"></span></span>
-    ${share.way === "live" ? html`<small>${t("It's recorded as it plays, so keep this page open")}</small>` : ""}</div>`;
+    ${networkOf(share.next) ? html`<small>${t("Then it goes on to {site} by itself.", { site: networkOf(share.next).name })}</small>` : ""}
+    ${share.way === "live" ? html`<small>${t("It plays once while it's saved. Keep this page open.")}</small>` : ""}</div>`;
 
-const makeButton = () => button({ label: t("Make the video"), action: "share-make", iconName: "video", big: true, block: true, note: t("It's recorded as it plays, so keep this page open") });
-
-// A phone: one button for every app it has, and one to keep the file.
+// A phone: one button for every app it has, and words to keep the file instead.
 function phoneFoot(share) {
   if (underway(share)) return progress(share);
-  if (share.needsTap && !made(share) && !failed(share)) return makeButton();
-  const ready = Boolean(made(share));
+  const ready = Boolean(made(share)) || Boolean(share.needsTap); // a tap gets it ready, and the next one shares it
   const saving = isVideo(share) ? t("Save the video") : t("Save the picture");
   if (handing(share) === "save") return button({ label: saving, action: "share-save", iconName: "download", big: true, block: true, disabled: !ready });
-  return html`<button type="button" class="btn btn--ghost share__save" data-action="share-save" aria-label="${saving}" title="${saving}" ${ready ? "" : raw("disabled")}>${icon("download")}</button>
-    <button type="button" class="btn btn--primary btn--big btn--noted" data-action="share-send" ${ready ? "" : raw("disabled")}>
-      <span class="btn__stack"><span class="share__go">${icon("share")} ${t("Share")}</span><small class="btn__note">${t("Facebook, Instagram, TikTok…")}</small></span></button>`;
+  return html`<div class="share__phone-foot">
+      <button type="button" class="btn btn--primary btn--big btn--block btn--noted" data-action="share-send" ${ready ? "" : raw("disabled")}>
+        <span class="btn__stack"><span class="share__go">${icon("share")} ${t("Share")}</span><small class="btn__note">${share.next === "send" && made(share) ? t("Your video is ready. Tap once more.") : t("Facebook, WhatsApp, Instagram…")}</small></span></button>
+      <button type="button" class="text-btn" data-action="share-save" ${ready ? "" : raw("disabled")}>${icon("download")} ${t("Save it on this phone instead")}</button></div>`;
 }
 
 // A computer: a button for each network, and what else it can do with the file.
 function networks(share) {
   const ready = Boolean(made(share));
-  const video = isVideo(share);
-  return html`<section class="share__post" aria-label="${t("Post it on")}">
-      <h3 class="share__label">${t("Post it on")}</h3>
-      <div class="share__nets">${NETWORKS.map(({ id, name, tile, ink, mark }) => html`<button type="button" class="${cls("share__net", !ready && "is-off", share.posted?.id === id && "is-on")}"
-          data-key="net-${id}" data-action="share-post" data-id="${id}" ${ready ? "" : raw('aria-disabled="true"')} title="${t("Post it on {site}", { site: name })}">
+  const lost = failed(share);
+  const mail = navigator.canShare && handing(share) === "sheet"; // the computer's own share menu: its email, its messages…
+  return html`<section class="share__post">
+      <h3 class="share__label">${t("Where do you want to share it?")}</h3>
+      <div class="share__nets">${NETWORKS.map(({ id, name, tile, ink, mark }) => html`<button type="button" class="${cls("share__net", lost && "is-off", share.next === id && "is-on")}"
+          data-key="net-${id}" data-action="share-post" data-id="${id}" ${lost ? raw('aria-disabled="true"') : ""} title="${t("Share on {site}", { site: name })}">
           <span class="share__tile" style="--tile:${tile};--ink:${ink}" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="${mark}"/></svg></span><span>${name}</span></button>`)}
       </div>
-      ${underway(share) ? progress(share) : share.needsTap && !ready && !failed(share) ? makeButton() : share.posted ? postedNote(share)
-        : html`<p class="share__hint">${video ? t("One click opens the site, with your video ready to add.") : t("One click opens the site, with your picture ready to add.")}</p>`}
+      ${underway(share) ? progress(share)
+        : html`<p class="share__hint">${t("Pick one, and you'll see what to do, step by step.")}</p>`}
       <div class="share__more">
-        ${canCopyPictures() && !video ? button({ label: t("Copy"), action: "share-copy-picture", kind: "ghost", iconName: "copy", disabled: !ready, title: t("Copy the picture") }) : ""}
-        ${button({ label: t("Save"), action: "share-save", kind: "ghost", iconName: "download", disabled: !ready })}
-        ${navigator.canShare && handing(share) === "sheet" ? button({ label: t("More apps"), action: "share-send", kind: "ghost", iconName: "share", disabled: !ready }) : ""}
+        ${mail ? button({ label: t("Email or message"), action: "share-send", kind: "ghost", iconName: "mail", disabled: !ready }) : ""}
+        ${button({ label: t("Save"), action: "share-save", kind: "ghost", iconName: "download", disabled: lost })}
+        ${canCopyPictures() && !isVideo(share) ? button({ label: t("Copy"), action: "share-copy-picture", kind: "ghost", iconName: "copy", disabled: !ready, title: t("Copy the picture") }) : ""}
       </div>
+      ${share.kept && ready ? html`<div class="share__kept" role="status">${icon("check")}<div>${whereItIs(share)}</div></div>` : ""}
     </section>`;
 }
 
-// What's left to do in the site that has just opened: one paste, or one file to add.
-function postedNote(share) {
-  const { posted } = share;
-  const { name: site, chat } = networkOf(posted.id);
-  const keys = PASTE;
-  const again = html`<a class="text-btn" href="${posted.url}" target="_blank" rel="noopener noreferrer">${icon("link")} ${t("Open {site}", { site })}</a>`;
-  const todo = !posted.pasted ? (isVideo(share) ? t("Your video is in your downloads: add it in {site}.", { site }) : t("Your picture is in your downloads: add it in {site}.", { site }))
-    : chat && posted.hasText ? t("Pick a chat in {site} and press {keys} to add your picture. Your text is there already.", { site, keys })
-      : chat ? t("Pick a chat in {site} and press {keys}: your picture is copied.", { site, keys })
-        : posted.hasText ? t("Press {keys} in {site} to add your picture. Your text is there already.", { site, keys })
-          : t("Start a post on {site} and press {keys}: your picture is copied.", { site, keys });
-  const copyToo = posted.pasted && !posted.hasText && postText(share);
-  return html`<div class="${cls("share__posted", !posted.opened && "is-blocked")}" role="status" data-key="posted-${posted.id}">
-      ${icon(posted.opened ? "check" : "warn")}<div>
-        ${posted.opened ? "" : html`<p>${t("Your browser kept {site} from opening.", { site })} ${again}</p>`}
-        <p>${todo}${posted.textCopied ? html` ${t("Paste your text under it: it's copied.")}` : ""}</p>
-        <p class="share__links">${copyToo ? html`<button type="button" class="text-btn" data-action="share-copy">${icon("copy")} ${t("Then copy the text")}</button>` : ""}${posted.opened ? again : ""}</p></div>
+// Where the file is on this computer, and what it's called. Only the computer running the game can open its folder from here.
+function whereItIs(share) {
+  return html`<p class="share__step-title">${isVideo(share) ? t("Your video is saved on this computer.") : t("Your picture is saved on this computer.")}</p>
+    <p>${tm("It's in the <strong>Downloads</strong> folder. Its name is <strong>{name}</strong>.", { name: keptName(share) })}</p>
+    ${state.boot?.isLocal ? "" : html`<p class="share__hint">${t("You can also find it at the top right of this window, under the small arrow.")}</p>`}
+    ${SAFARI ? html`<p class="share__hint">${t("If Safari asks about downloads, choose Allow.")}</p>` : ""}
+    <div class="share__where">${state.boot?.isLocal ? button({ label: t("Show me"), action: "share-show", kind: "ghost", iconName: "folder" }) : ""}
+      <button type="button" class="text-btn" data-action="share-save-again">${t("Not there? Save it again")}</button></div>`;
+}
+
+// One network on a computer, one step at a time. The site opens beside the steps, where there's room, so they stay in sight.
+function siteSteps(share) {
+  const network = networkOf(share.site);
+  const { name: site } = network;
+  const { url, text: hasText } = startOf(share);
+  const text = postText(share);
+  const { opened } = share;
+  const open = opened === "beside" || opened === "tab";
+  return html`<div class="share__grid share__grid--steps">
+      <div class="share__side">${preview(share)}${phonePanel(share.item)}</div>
+      <div class="share__options">
+        <ol class="share__steps share__steps--big">
+          <li class="is-done">${whereItIs(share)}</li>
+          <li class="${open ? "is-done" : ""}">
+            ${button({ label: open ? t("Open {site} again", { site }) : t("Open {site}", { site }), action: "share-site", kind: open ? "ghost" : "primary", big: !open })}
+            ${opened === "blocked" ? html`<p>${t("Your browser kept {site} from opening.", { site })} <a class="text-btn" href="${url}" target="_blank" rel="noopener noreferrer">${icon("link")} ${t("Open {site}", { site })}</a></p>`
+              : html`<p class="share__hint">${open ? (opened === "beside" ? t("It's open beside these steps.") : t("It's open in another tab. Come back to this one for the next steps."))
+                : roomBeside() ? t("It opens beside these steps.") : t("It opens in another tab. Come back to this one for the next steps.")}</p>`}
+          </li>
+          <li><p>${network.there(tm, { video: isVideo(share), symbol: icon("image") })}</p></li>
+          <li><p>${tm("A window with your files opens. Click <strong>Downloads</strong> on its left side, then double-click <strong>{name}</strong>.", { name: keptName(share) })}</p>
+            ${network.after ? html`<p class="share__hint">${network.after(tm)}</p>` : ""}</li>
+        </ol>
+        <p class="share__finish">${icon("check")}<span>${network.chat ? t("That's it! Look it over, then send it there.") : t("That's it! Look it over, then post it there.")}</span></p>
+        ${text && !hasText ? fold({ key: "share-words", className: "share__details", label: t("Text for your post"), value: text.split("\n")[0],
+          body: html`<blockquote class="share__text">${text}</blockquote>${button({ label: t("Copy the text"), action: "share-copy", kind: "ghost", iconName: "copy" })}` }) : ""}
+      </div>
     </div>`;
 }
 
@@ -739,7 +834,7 @@ function notes(share) {
   const people = share.item.share.people || [];
   return html`<ul class="share__notes">
       ${people.length ? html`<li>${icon("people")}<span>${t("In this picture: {names}. Make sure they're happy to be posted.", { names: formatList(people) })}</span></li>` : ""}
-      <li>${icon("sparkle")}<span>${t("It's made by AI. If the app has a label for that, switch it on.")}</span></li>
+      <li>${icon("sparkle")}<span>${t("It was made with AI. If the site asks about that, say yes.")}</span></li>
     </ul>`;
 }
 
@@ -750,7 +845,7 @@ function savedStep(share) {
   const video = isVideo(share);
   const where = held ? tm("Press and hold the picture, then tap <strong>Save to Photos</strong>. (Not Share: that only sends this page's address.)")
     : APPLE ? tm("Tap <strong>Download</strong>. Then tap the blue arrow by the address, <strong>Downloads</strong>, and the video. Its share button has your apps, and <strong>Save Video</strong>.")
-      : t("It's saved. Look in your photos or your downloads.");
+      : tm("It's saved on this phone, in <strong>Downloads</strong>. Your apps show it among your photos.");
   return html`<div class="share__grid">
       <div class="share__side">${preview(share, { hold: held })}</div>
       <div class="share__options">
@@ -765,13 +860,6 @@ function savedStep(share) {
 }
 
 // ----------------------------------------------------------------- actions
-// A button of the sheet that can't do its job yet says why.
-const whenReady = (act) => (el) => {
-  const share = state.ui.share;
-  if (share && !made(share)) return underway(share) ? toast(t("The video is still being made. One moment!")) : undefined;
-  return act(el);
-};
-
 registerActions({
   "share-close": () => closeShare(),
   "share-set": (el) => {
@@ -796,15 +884,24 @@ registerActions({
     work.art = null;
     change({});
   },
-  "share-save": () => save(),
-  "share-send": () => send(),
-  "share-post": whenReady((el) => postOn(el.dataset.id)),
+  "share-save": () => onceReady("save", save),
+  "share-send": () => onceReady("send", send),
+  "share-post": (el) => onceReady(el.dataset.id, () => postOn(el.dataset.id)),
+  "share-site": () => openSite(),
+  "share-show": () => showSaved(),
+  "share-save-again": () => keep({ again: true }),
   "share-copy-picture": async () => {
     const file = state.ui.share && made(state.ui.share);
     if (!file?.png) return;
-    if (await copyPicture(file)) toast(t("Picture copied. Paste it anywhere with {keys}.", { keys: PASTE }));
+    if (await copyPicture(file)) toast(t("Copied. Click where you write, in an email or a chat, and press {keys}.", { keys: PASTE }));
     else save();
   },
-  "share-back": () => update((s) => { if (s.ui.share) s.ui.share.step = "share"; }),
-  "share-copy": async () => { if (await copyText(postText(state.ui.share))) toast(t("Text copied.")); },
+  "share-back": () => {
+    const { site } = state.ui.share;
+    update((s) => { s.ui.share.step = "share"; });
+    arrive(site && !HANDHELD ? `[data-action=share-post][data-id=${site}]` : ".btn--primary");
+  },
+  "share-copy": async () => {
+    if (await copyText(postText(state.ui.share))) toast(HANDHELD ? t("Text copied.") : t("Copied. Click where you write on the site, and press {keys}.", { keys: PASTE }));
+  },
 });

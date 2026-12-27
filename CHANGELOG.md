@@ -6,9 +6,11 @@ Notable changes for players and hosts, newest first. The format follows [Keep a 
 
 ### Changed
 
-- **Sharing takes one button.** On a phone or tablet, **Share** takes you to the phone's own share sheet, with Facebook, Instagram, TikTok, WhatsApp and every other app on it. On a computer, each network has a button of its own: a click opens its site beside the game, with your picture copied and ready to paste, or saved where the site wants a file.
+- **Sharing takes one button** on a phone or tablet: **Share** takes you to the phone's own share sheet, with Facebook, Instagram, TikTok, WhatsApp and every other app on it.
+- **On a computer, sharing goes step by step.** Click Facebook, Instagram, TikTok, X, WhatsApp, Telegram, Threads or Reddit, and you see where your picture was saved and what it's called, a button that opens the site beside the steps, and what to click there. On the computer running the game, **Show me** opens the folder with your picture marked in it.
+- **Email or message** opens the computer's own share menu, where it has one.
+- Nobody has to press **Make the video** any more: a picture with its music, or a movie, gets ready by itself.
 - Choose between the **PicturePlayoff border** and **Just the picture** with one tap. The shape and the text are under **Shape and text**.
-- Videos to share start being made as soon as you open **Share**.
 - The text to post no longer has hashtags.
 
 ## 1.0.0 - 2026-12-25

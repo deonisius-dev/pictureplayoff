@@ -49,6 +49,7 @@ pictureplayoff/
   media.py         files under data/media, with display and thumbnail variants of pictures
   alphabets.py     the language a character speaks, from its name's alphabet
   qr.py, netinfo.py  QR codes (SVG and terminal), this computer's network addresses
+  folders.py       showing a folder on this computer, or a saved picture in it
   ai/              agents.py (every AI request: profiles, topics, scenes, votes, chat, diaries, music and video plans),
                    chatter.py (the chat's director), audio_tags.py (lines with and without their voice tags)
   content/         prompts.py (every prompt), art_styles.py (loads themes/), themes/, decks/, characters/
@@ -102,7 +103,7 @@ No framework and no build step: the files in `static/js` are plain ES modules, s
 - `director.js`: the broadcast moments (round intro, topic reveal, the winner, the champion), played by comparing the previous and next views.
 - `music.js` and `voices.js`: the pictures' music and the AI voices, each on one audio element.
 - `motion.js`: a picture moves with its music in the picture viewer, on the music's clock, in shots that dissolve into each other (two copies of the picture in its frame); `lib/moves.js` hears the music, finds the picture's subjects and plans the shots.
-- `share.js`: the share sheet, drawn over any page (`main.js`). It lays pictures and movies out as cards (`lib/card.js`), makes videos with the browser's own encoders (`lib/film.js`, and `lib/mp4.js` for the files), and hands them to a phone's apps (through a page on the game's site where this one isn't secure: `lib/handoff.js`) or opens a network's site (`lib/networks.js`). Nothing goes through the server.
+- `share.js`: the share sheet, drawn over any page (`main.js`). It lays pictures and movies out as cards (`lib/card.js`), makes videos with the browser's own encoders (`lib/film.js`, and `lib/mp4.js` for the files), and hands them to a phone's apps (through a page on the game's site where this one isn't secure: `lib/handoff.js`) or, on a computer, saves them and leads through the steps on a network's site (`lib/networks.js`). Nothing goes through the server; it only shows a saved file in its folder, on its own computer (`folders.py`).
 - `lib/fx.js`: confetti and sound effects made with WebAudio (there are no audio files). `lib/i18n.js`: translations.
 - `css/app.css`: the single stylesheet, built on custom properties, with breakpoints at 640, 900 and 1100 px.
 
