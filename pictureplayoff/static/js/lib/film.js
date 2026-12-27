@@ -387,7 +387,7 @@ async function record({ canvas, fps, seconds, draw, connect, signal, onProgress,
   const playing = connect(context, out);
   try {
     onStream(stream);
-    await context.resume();
+    await Promise.race([context.resume(), new Promise((_, reject) => { setTimeout(() => reject(new Error("The sound didn't start.")), STALL_MS); })]);
     recorder.start(1000);
     await playing.start();
     await new Promise((resolve, reject) => {

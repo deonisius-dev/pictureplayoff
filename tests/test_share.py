@@ -1,8 +1,9 @@
 """Sharing (static/js/share.js): the parts that go wrong where nobody sees it.
 
-The browser writes the MP4 files people post by hand (lib/mp4.js) and lays out the cards their pictures sit on
-(lib/card.js). Neither needs a page, so both run here in Node, where it's installed (GitHub's machines have it). What
-the MP4 code wrote is read back by the few lines below, never by the code that wrote it.
+The browser writes the MP4 files people post by hand (lib/mp4.js), lays out the cards their pictures sit on
+(lib/card.js) and knows where each network starts a post (lib/networks.js). None of them needs a page, so they run here in
+Node, where it's installed (GitHub's machines have it).
+What the MP4 code wrote is read back by the few lines below, never by the code that wrote it.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import struct
 import subprocess
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -244,6 +246,99 @@ def test_the_site_is_named_in_one_place():
     """A fork with a site of its own changes SITE: no text on the card or under a post has the address in it."""
     source = (LIB / "card.js").read_text(encoding="utf-8")
     assert re.search(r'export const SITE = "PicturePlayoff\.com";', source)
+    for file in (Path(config.STATIC_DIR) / "js" / "share.js", LIB / "networks.js"):
+        code = re.sub(r"^\s*//.*$", "", file.read_text(encoding="utf-8"), flags=re.M)
+        assert "pictureplayoff.com" not in code.lower(), file.name
+
+
+def test_the_text_under_a_post_has_no_hashtags():
+    """It's in the poster's own voice, in every language: whoever wants hashtags types them."""
     share = (Path(config.STATIC_DIR) / "js" / "share.js").read_text(encoding="utf-8")
-    code = re.sub(r"^\s*//.*$", "", share, flags=re.M)
-    assert "pictureplayoff.com" not in code.lower()
+    texts = re.findall(r'(?<![\w.$])t\("((?:[^"\\]|\\.)*)"', share)
+    assert any("free party game" in text for text in texts), "the texts are found"
+    for path in sorted((Path(config.STATIC_DIR) / "locales").glob("*.json")):
+        texts += json.loads(path.read_text(encoding="utf-8"))["Sharing"].values()
+    assert not [text for text in texts if re.search(r"#\w", text)]
+
+
+def test_nobody_is_asked_to_make_a_video_they_already_have():
+    """A picture with music plays in the game, so to people it's a video already. "Make the video" (1.0.0) made them wonder
+    what they had missed: it gets ready by itself."""
+    share = (Path(config.STATIC_DIR) / "js" / "share.js").read_text(encoding="utf-8")
+    texts = re.findall(r'(?<![\w.$])tm?\("((?:[^"\\]|\\.)*)"', share)
+    assert len(texts) > 60 and not [text for text in texts if re.search(r"\b(make|making|create)\b", text, re.I) and "Make sure" not in text]
+
+
+# --------------------------------------------------------------- the networks
+HOSTS = {"facebook": "www.facebook.com", "instagram": "www.instagram.com", "tiktok": "www.tiktok.com", "x": "x.com",
+         "whatsapp": "wa.me", "telegram": "t.me", "threads": "www.threads.com", "reddit": "www.reddit.com"}
+POST = "Our topic: “Cats & dogs, 50% off?”.\nThis one won the vote.\n\nMade in a free party game: https://example.com"
+
+
+@needs_node
+def test_each_network_opens_its_own_page_for_a_new_post(tmp_path):
+    """A button opens the network's own site over https, never another page that passes people on. The text arrives
+    there as it was typed, or the steps offer it to copy."""
+    networks = in_node(tmp_path, "networks.js", f"""
+      const post = {{ text: {json.dumps(POST)}, link: "https://example.com", topic: "Cats & dogs" }};
+      console.log(JSON.stringify(lib.NETWORKS.map((network) => (
+        {{ ...network, full: network.start(post), empty: network.start({{ text: "", link: "", topic: "" }}) }}))));
+    """)
+    assert {network["id"]: urlsplit(network["full"]["url"]).hostname for network in networks} == HOSTS
+    for network in networks:
+        for start in (network["full"], network["empty"]):
+            assert urlsplit(start["url"]).scheme == "https" and "undefined" not in start["url"], network["id"]
+        assert network["empty"]["text"] is False, f"{network['id']}: there's no text in it"
+        query = parse_qs(urlsplit(network["full"]["url"]).query)
+        if network["id"] == "telegram":  # its address goes above the text, which doesn't say it a second time
+            assert query["url"] == ["https://example.com"] and query["text"] == ["\n".join(POST.split("\n")[:2])]
+        elif network["full"]["text"]:
+            assert query["text"] == [POST], network["id"]
+        else:
+            assert "text" not in query, network["id"]
+        assert re.fullmatch(r"[Mm][\w\s.,-]+", network["mark"]) and network["name"], "a logo is a plain shape"
+
+
+@needs_node
+def test_each_network_says_what_to_click_there(tmp_path):
+    """Its page isn't ours, and someone may never have posted a picture from a computer: they're told what to click, by
+    the network's name and in the language they play in."""
+    said = in_node(tmp_path, "networks.js", """
+      const tm = (text) => text;
+      console.log(JSON.stringify(lib.NETWORKS.map((network) => [network.name, ...[false, true].map((video) => network.there(tm, { video, symbol: "" })), network.after?.(tm) || ""])));
+    """)
+    assert len(said) == len(HOSTS)
+    for name, picture, video, after in said:
+        assert name in picture and name in video and re.search(r"\bclick\b", picture), name
+        for path in sorted((Path(config.STATIC_DIR) / "locales").glob("*.json")):
+            words = json.loads(path.read_text(encoding="utf-8"))["Sharing"]
+            assert all(name in words[text] for text in (picture, video)), f"{name} in {path.stem}"
+            assert not after or words[after] != after, f"{name} in {path.stem}"
+
+
+@needs_node
+def test_tiktok_opens_where_the_file_fits(tmp_path):
+    """Its page for videos takes no pictures, and the one for pictures no videos."""
+    pages = in_node(tmp_path, "networks.js", """
+      const { start } = lib.networkOf("tiktok");
+      console.log(JSON.stringify([false, true].map((video) => start({ text: "", link: "", topic: "", video }).url)));
+    """)
+    assert [parse_qs(urlsplit(page).query) for page in pages] == [{"tab": ["photo"]}, {}]
+
+
+@needs_node
+def test_a_text_is_weighed_as_x_counts_it(tmp_path):
+    assert in_node(tmp_path, "networks.js", """
+      console.log(JSON.stringify(["Mike turns 40", "“Так вышло”…", "周末下雨", "🎂", "see https://example.com/a/very/long/address?with=more now"].map(lib.weigh)));
+    """) == [13, 13, 8, 2, 4 + 23 + 4]
+
+
+# ------------------------------------------------------------ a local app
+def test_sharing_goes_through_nobody_elses_page():
+    """The game is a local app: what people share is between them and the app they pick. It opens a network's own site when
+    someone asks for that one, and no other address, least of all the game's own."""
+    share = (Path(config.STATIC_DIR) / "js" / "share.js").read_text(encoding="utf-8")
+    assert re.findall(r"window\.open\(([^,]+),", share) == ["startOf(share).url"]
+    assert not re.search(r"postMessage|<iframe|XMLHttpRequest|sendBeacon|WebSocket", share)
+    assert set(re.findall(r"\bfetch\(([^)]*)\)", share)) == {"url", "share.item.videoUrl"}, "its own pictures and movies"
+    assert re.findall(r"\bapi\.\w+\(\"([^\"]+)\"", share) == ["/api/share/show"], "and this computer's own folder"

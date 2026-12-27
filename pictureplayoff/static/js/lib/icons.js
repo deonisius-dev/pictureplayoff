@@ -28,6 +28,7 @@ const PATHS = {
   sound: '<path d="M5 9.5h3l4-3.5v12l-4-3.5H5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   mute: '<path d="M5 9.5h3l4-3.5v12l-4-3.5H5zM16 9.5l5 5M21 9.5l-5 5"/>',
   tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8M12 17v3"/>',
+  mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M4 7.5l8 6 8-6"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   copy: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V5h10"/>',
   folder: '<path d="M3.5 6.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
@@ -55,6 +56,7 @@ const PATHS = {
   chevron: '<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>',
   // A panel on the right folding away to its side (the chat rail's button that hides it).
   collapse: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15M7.8 9l3 3-3 3"/>',
+  "iphone-share": '<path d="M12 15V3.2M8.2 6.8L12 3l3.8 3.8"/><path d="M8.8 10H7a1.6 1.6 0 0 0-1.6 1.6v7.3A1.6 1.6 0 0 0 7 20.5h10a1.6 1.6 0 0 0 1.6-1.6v-7.3A1.6 1.6 0 0 0 17 10h-1.8"/>',
   upload: '<path d="M12 16V4M7 8.5l5-5 5 5M5 19.5h14"/>',
   clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 2M9.5 3h5M12 3v2.5"/>',
   coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.7 9.4c-.4-.9-1.4-1.5-2.7-1.5-1.5 0-2.6.8-2.6 1.9 0 2.6 5.4 1.4 5.4 4.2 0 1.1-1.2 2-2.8 2-1.3 0-2.4-.6-2.8-1.5M12 6.2v1.7M12 16.1v1.7"/>',

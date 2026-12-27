@@ -93,6 +93,24 @@ def test_bootstrap_gives_a_session_and_admin_on_this_computer(base_url):
     assert boot["providers"]["demo"] is True
 
 
+def test_only_this_computer_shows_a_saved_picture(base_url, monkeypatch):
+    """Someone saved a picture and doesn't know where it went: the game opens the folder, on the computer that has it.
+    Nobody else can open windows there, and a name can't lead out of the folder."""
+    shown = []
+    monkeypatch.setattr("pictureplayoff.folders.show_file", lambda folder, name: shown.append((folder.name, name)) or "Mike (1).jpg")
+    monkeypatch.setattr("pictureplayoff.folders.downloads", lambda: Path("/home/ann/Downloads"))
+    url = f"{base_url}/api/share/show"
+    assert requests.post(url, json={"name": "Mike.jpg"}).json() == {"name": "Mike (1).jpg"}
+    assert shown == [("Downloads", "Mike.jpg")]
+    for name in ("../Mike.jpg", "/etc/passwd", "a\\b.jpg", "", ".zshrc"):
+        assert requests.post(url, json={"name": name}).status_code == 400, name
+    assert requests.post(url, json={"name": "Mike.jpg"}, headers={"Origin": "https://elsewhere.example"}).status_code == 403
+    with monkeypatch.context() as elsewhere:
+        elsewhere.setattr("pictureplayoff.web.common.is_own_address", lambda _host: False)
+        assert requests.post(url, json={"name": "Mike.jpg"}).status_code == 403
+    assert len(shown) == 1
+
+
 def test_health_tells_this_computer_which_data_folder_it_serves(base_url):
     info = requests.get(f"{base_url}/api/health").json()
     assert info["app"] == "PicturePlayoff" and info["version"] == __version__

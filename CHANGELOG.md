@@ -2,6 +2,17 @@
 
 Notable changes for players and hosts, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow `__version__` in `pictureplayoff/__init__.py`.
 
+## Unreleased
+
+### Changed
+
+- **On a phone or tablet, sharing is one button and a few short steps.** The button saves the picture or the video, and the steps say how to post it from Facebook, WhatsApp or any other app, with the words your own phone uses.
+- **On a computer, sharing goes step by step.** Click Facebook, Instagram, TikTok, X, WhatsApp, Telegram, Threads or Reddit, and you see where your picture was saved and what it's called, a button that opens the site beside the steps, and what to click there. On the computer running the game, **Show me** opens the folder with your picture marked in it.
+- **Email or message** opens the computer's own share menu, where it has one.
+- Nobody has to press **Make the video** any more: a picture with its music, or a movie, gets ready by itself.
+- Choose between the **PicturePlayoff border** and **Just the picture** with one tap. The shape and the text are under **Shape and text**.
+- The text to post no longer has hashtags.
+
 ## 1.0.0 - 2026-12-25
 
 The first public release. The changes below are since the last private version.

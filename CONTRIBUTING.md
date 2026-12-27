@@ -30,7 +30,7 @@ Using an AI coding agent? It reads [AGENTS.md](AGENTS.md), which has the same ru
 - `.venv/bin/ruff check pictureplayoff tests` is clean. GitHub runs both on every pull request (`.github/workflows/tests.yml`), on Python 3.10 and 3.13.
 - New rules or endpoints come with a test. `tests/test_game_flow.py` shows how to drive a game in a few lines.
 - For screen changes, check phone width (about 375 px) in English and Russian, tablet width and the big-screen view (`/watch/CODE`), and add before-and-after screenshots to the pull request.
-- The docs that describe what you changed still match it (see below).
+- The docs that describe what you changed still match it, and `CHANGELOG.md` has a line for what players notice (see below).
 
 ## Guidelines
 
@@ -53,7 +53,7 @@ Using an AI coding agent? It reads [AGENTS.md](AGENTS.md), which has the same ru
 | a behavior decided by a test or a trade-off | the area's note in `docs/design/`, with the date and the numbers |
 | a rule every coding agent must follow on most tasks | `AGENTS.md` (kept short; `tests/test_docs.py` checks its size and its links) |
 
-When a doc and the code disagree, the code wins: fix the doc. Notable changes for players go in `CHANGELOG.md` when a version is released.
+When a doc and the code disagree, the code wins: fix the doc. A change that players or hosts notice also gets a line under **Unreleased** at the top of `CHANGELOG.md`, in the same pull request.
 
 ## Translations
 
@@ -79,7 +79,7 @@ Put new packs in `pictureplayoff/content/themes/` to ship them with the game (`t
 ## Releasing
 
 1. Check `README.md`, `docs/GUIDE.md` and `docs/ARCHITECTURE.md` against the app, and the setup steps in `docs/API_KEYS.md` against the companies' sites (they change).
-2. Add the release's notable changes to `CHANGELOG.md`.
+2. In `CHANGELOG.md`, read through what's under **Unreleased** and give it the version and the date.
 3. Raise `__version__` in `pictureplayoff/__init__.py`, commit, and push a matching tag (`v1.2.0`).
 
 GitHub Actions then tests the game, builds the Windows and Mac installers, tries both, and attaches them to a draft release. The signed Mac installer goes in before it's published ([how](installers/README.md#release-a-new-version)), and then the game's update check finds it. To build the installers on your own computer, run `.venv/bin/python installers/build.py`. [installers/README.md](installers/README.md) explains how they work.

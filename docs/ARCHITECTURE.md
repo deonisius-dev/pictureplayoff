@@ -49,6 +49,7 @@ pictureplayoff/
   media.py         files under data/media, with display and thumbnail variants of pictures
   alphabets.py     the language a character speaks, from its name's alphabet
   qr.py, netinfo.py  QR codes (SVG and terminal), this computer's network addresses
+  folders.py       showing a folder on this computer, or a saved picture in it
   ai/              agents.py (every AI request: profiles, topics, scenes, votes, chat, diaries, music and video plans),
                    chatter.py (the chat's director), audio_tags.py (lines with and without their voice tags)
   content/         prompts.py (every prompt), art_styles.py (loads themes/), themes/, decks/, characters/
@@ -102,7 +103,7 @@ No framework and no build step: the files in `static/js` are plain ES modules, s
 - `director.js`: the broadcast moments (round intro, topic reveal, the winner, the champion), played by comparing the previous and next views.
 - `music.js` and `voices.js`: the pictures' music and the AI voices, each on one audio element.
 - `motion.js`: a picture moves with its music in the picture viewer, on the music's clock, in shots that dissolve into each other (two copies of the picture in its frame); `lib/moves.js` hears the music, finds the picture's subjects and plans the shots.
-- `share.js`: the share sheet, drawn over any page (`main.js`). It lays pictures and movies out as cards (`lib/card.js`), makes videos with the browser's own encoders (`lib/film.js`, and `lib/mp4.js` for the files), and saves them or opens the device's share sheet. Nothing goes through the server.
+- `share.js`: the share sheet, drawn over any page (`main.js`). It lays pictures and movies out as cards (`lib/card.js`), makes videos with the browser's own encoders (`lib/film.js`, and `lib/mp4.js` for the files), and hands them to the device's own share sheet where the browser has one, or saves them and leads through what comes next: a phone's own steps, or those on a network's site (`lib/networks.js`). Nothing goes through the server; it only shows a saved file in its folder, on its own computer (`folders.py`).
 - `lib/fx.js`: confetti and sound effects made with WebAudio (there are no audio files). `lib/i18n.js`: translations.
 - `css/app.css`: the single stylesheet, built on custom properties, with breakpoints at 640, 900 and 1100 px.
 
@@ -146,6 +147,7 @@ PicturePlayoff is built for a trusted local network and has no player accounts.
 - **Admin actions** (settings, topic decks, deleting from the Gallery) are allowed for requests from the computer running the game whose Host header is an IP address, `localhost` or the computer's own name; that second check blocks DNS rebinding. Other devices unlock admin rights with the admin PIN (a PBKDF2 hash, with a lockout after wrong guesses), or the network is trusted with `PICTUREPLAYOFF_TRUST_NETWORK=1`.
 - **Cross-site requests are refused.** State-changing requests with a foreign or `null` Origin get a 403, and JSON endpoints only accept `Content-Type: application/json`, which a form on another site can't send.
 - **API keys never leave the server** unmasked, and a key of an unknown shape is never sent to a company to find out whose it is.
+- **A shared picture goes nowhere by itself.** The page saves it on the device or gives it to the device's own share sheet, and people post it from there. No server and no website is in between, not even the game's own ([why](design/sharing.md#everything-stays-at-home)).
 - **A custom AI's code runs inside the game**, with its rights. It only ever comes from the folder on this computer's disk: no request uploads or edits it, and no request can move the folder (only the environment, `PICTUREPLAYOFF_CUSTOM_AI_DIR`). Creating the folder, opening it and switching the game to it need this computer itself, not just admin rights. Its keys are kept with the others, masked in browsers, and scrubbed from its errors.
 
 ### Installers and updates

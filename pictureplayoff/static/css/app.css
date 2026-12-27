@@ -2526,22 +2526,37 @@ body.is-watch .ov__topic { font-size: clamp(3rem, 8vw, 9rem); }
 .share .sheet__body { padding-top: 4px; }
 .share__grid { display: grid; gap: 16px; }
 .share__options { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.share__grid.is-making .share__options { opacity: 0.45; }
-.share__preview { position: relative; display: grid; place-items: center; height: min(37vh, 400px); height: min(37dvh, 400px); min-height: 190px; }
-.share__preview.is-wide { height: min(32vh, 340px); height: min(32dvh, 340px); }
+.share__preview { position: relative; display: grid; place-items: center; height: min(40vh, 420px); height: min(40dvh, 420px); min-height: 190px; }
+.share__preview.is-wide { height: min(34vh, 340px); height: min(34dvh, 340px); }
 .share__media, .share__stage > * { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 10px; box-shadow: 0 0 0 1px rgba(168, 184, 224, 0.28), 0 18px 40px -18px #000; }
 .share__media { grid-area: 1 / 1; min-height: 0; -webkit-user-select: none; user-select: none; }
 video.share__media { background: #000; }
 .share__stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-/* A video that isn't made yet: its card stands for it, with a play sign that's only a sign. */
-.share__play { grid-area: 1 / 1; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: rgba(7, 18, 48, 0.72); color: var(--flood); box-shadow: 0 0 0 2px rgba(243, 246, 255, 0.85); pointer-events: none; }
-.share__play .icon { width: 24px; height: 24px; margin-left: 3px; }
-/* Saving with press and hold, on an iPhone: the picture gets the room, and the menu isn't kept from it. */
+/* Saving with press and hold, on an iPhone: the menu isn't kept from it, and both steps are in sight under it. */
 .share__preview.is-held { height: auto; min-height: 0; }
-.share__preview.is-held .share__media { max-height: min(58vh, 560px); max-height: min(58dvh, 560px); }
+.share__preview.is-held .share__media { max-height: min(28vh, 340px); max-height: min(28dvh, 340px); }
 .share__preview.is-held .share__media { -webkit-touch-callout: default; }
-.share__options > .seg { align-self: stretch; display: flex; }
-.share__options > .seg .seg__opt { flex: 1 1 0; }
+.share__options .seg--choice { display: flex; flex-wrap: nowrap; }
+.share__options .seg--choice .seg__opt { flex: 1 1 0; min-height: 44px; padding: 6px 8px; font-size: 0.95rem; line-height: 1.2; text-wrap: balance; }
+.share__hint { margin-top: 6px; color: var(--haze); font-size: var(--step--1); line-height: 1.4; text-wrap: pretty; }
+.share__label { margin-bottom: 8px; font-size: var(--step-0); font-weight: 700; }
+/* The networks, as a phone's share sheet shows its apps: each one's own logo on a tile, with its name under it. */
+.share__nets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.share__net { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 2px 8px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--flood); font-size: 0.95rem; font-weight: 600; line-height: 1.2; }
+.share__net:hover { background: rgba(38, 70, 143, 0.45); }
+.share__net:active { transform: scale(0.96); }
+.share__net.is-on { border-color: var(--amber); background: rgba(255, 184, 28, 0.08); }
+.share__tile { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 13px; background: var(--tile); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 18px -10px #000; }
+.share__tile svg { width: 29px; height: 29px; }
+.share__net.is-off .share__tile { opacity: 0.4; }
+.share__net.is-off { color: var(--haze); }
+.share__post > .share__hint { margin-top: 8px; }
+/* Where a computer has put the file: a browser saves it without a word about it. */
+.share__kept { display: flex; gap: 10px; margin-top: 12px; padding: 14px 16px; border: 1px solid rgba(59, 227, 139, 0.45); border-radius: var(--radius); background: rgba(59, 227, 139, 0.1); line-height: 1.45; }
+.share__kept > .icon { flex: none; margin-top: 3px; color: var(--ok); }
+.share__kept > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.share__more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.share__more .btn { flex: 1 1 auto; min-height: 44px; padding: 0 12px; gap: 6px; font-size: 0.95rem; }
 .share__shape-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .share__shape { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 6px 4px; font-size: 0.95rem; border: 1px solid var(--rail); border-radius: var(--radius); background: rgba(18, 39, 94, 0.5); color: var(--haze); font-weight: 700; }
 .share__shape:hover { border-color: var(--haze); }
@@ -2556,24 +2571,17 @@ video.share__media { background: #000; }
 .share__glyph--post::before { height: 17px; }
 .share__glyph--wide { width: 34px; height: 28px; align-items: start; }
 .share__glyph--wide::before { height: 19px; }
-.share__hint { margin-top: 6px; color: var(--haze); font-size: var(--step--1); }
-.share__looks { display: grid; gap: 8px; }
-.share__look { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--rail); border-radius: var(--radius); background: transparent; color: var(--flood); text-align: left; }
-.share__look:hover { border-color: var(--haze); }
-.share__look.is-on { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); background: rgba(255, 184, 28, 0.08); }
-.share__radio { flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--haze); border-radius: 50%; }
-.share__look.is-on .share__radio { border-color: var(--amber); }
-.share__look.is-on .share__radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); }
-.share__look-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.share__look-text small { color: var(--haze); font-size: var(--step--1); line-height: 1.4; }
-.share__words { border-bottom: 1px solid rgba(38, 70, 143, 0.6); }
-.share__words .fold__body { align-items: stretch; }
-.share__words .fold__body > .field > .input { max-width: none; }
-.share__words .fold__label { flex: none; }
-.share__words .fold__value { flex: 1 1 0; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.share__details { border-bottom: 1px solid rgba(38, 70, 143, 0.6); }
+.share__details .fold__body { align-items: stretch; }
+.share__details .fold__body > .field > .input { max-width: none; }
 .share__notes { display: flex; flex-direction: column; gap: 6px; }
 .share__notes li { display: flex; gap: 8px; align-items: flex-start; color: var(--haze); font-size: var(--step--1); line-height: 1.4; }
 .share__notes .icon { margin-top: 2px; color: var(--amber); }
+/* A phone's one button gets the room; under it, words to keep the file instead. */
+.share__phone-foot { flex: 1 1 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.share__phone-foot .text-btn { min-height: 44px; font-size: var(--step-0); }
+.share .sheet__foot .btn--big { flex: 1 1 auto; min-width: 0; min-height: 58px; padding: 6px 12px; }
+.share__go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .share .sheet__foot .btn--block { flex: 1 1 100%; }
 .video-card__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 /* Under a round's winning picture, on its gold: dark, like the voters' names, and beside them where there's room. */
@@ -2581,18 +2589,42 @@ video.share__media { background: #000; }
 .pic-foot--win { flex: 1 1 auto; }
 .pic-foot--win + .btn { --btn-bg: var(--night); --btn-fg: var(--flood); border-color: transparent; }
 .pic-foot--win + .btn:hover:not([disabled]) { background: var(--field-2); }
-.share__progress { flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.share__progress { flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; min-height: 54px; justify-content: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.share__progress small { color: var(--haze); font-size: var(--step--1); font-weight: 400; }
 .share__bar { height: 6px; border-radius: 3px; background: rgba(38, 70, 143, 0.6); overflow: hidden; }
 .share__bar > span { display: block; height: 100%; background: var(--amber); transition: width 0.2s linear; }
 .share__steps { display: grid; gap: 14px; counter-reset: step; }
 .share__steps > li { position: relative; padding-left: 42px; min-height: 30px; counter-increment: step; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; line-height: 1.45; }
 .share__steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--amber); color: var(--night); font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; }
-.share__links { display: flex; flex-wrap: wrap; gap: 8px; }
+.share__steps > li.is-done::before { content: "✓"; background: var(--ok); }
+/* A network on a computer, for someone who has never done this: full-size words, and at most one button a step. */
+.share__steps--big { gap: 18px; }
+/* In a narrow window the steps come first: the picture has been seen, and the phone is the other way. */
+@media (max-width: 639px) {
+  .share__grid--steps .share__side { order: 2; }
+  .share__grid--steps .share__preview { display: none; }
+}
+.share__steps--big > li { padding-left: 50px; min-height: 36px; gap: 8px; font-size: 1.0625rem; }
+.share__steps--big > li::before { width: 34px; height: 34px; font-size: 1.35rem; }
+.share__steps--big > li > p:first-child { padding-top: 5px; }
+.share__steps--big > li p { overflow-wrap: anywhere; text-wrap: pretty; }
+.share__steps--big .share__hint, .share__kept .share__hint { margin-top: 0; font-size: var(--step-0); }
+.share__steps--big .text-btn, .share__kept .text-btn { padding: 4px 0; font-size: var(--step-0); text-align: left; }
+.share__steps--big .icon { vertical-align: -0.2em; }
+.share__step-title { font-weight: 700; }
+/* A phone's steps: the picture is only there to be recognized, so that they fit under it. */
+.share__grid--saved .share__preview:not(.is-held) { height: min(19vh, 220px); height: min(19dvh, 220px); min-height: 96px; }
+/* The arrow Safari shows once something is downloaded, as it looks there: beside the address on an iPhone, on its own on an iPad. */
+.share__arrow { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border: 0.09em solid currentColor; border-radius: 50%; font-size: 0.95em; font-weight: 700; line-height: 1; vertical-align: -0.14em; }
+.share__arrow.is-blue { border-color: #0A84FF; background: #0A84FF; color: #FFF; }
+.share__where { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.share__finish { display: flex; gap: 10px; align-items: flex-start; padding-left: 7px; font-size: 1.0625rem; font-weight: 700; line-height: 1.4; }
+.share__finish .icon { flex: none; margin: 2px 13px 0 0; color: var(--ok); }
 .share__text { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--night-deep); box-shadow: inset 0 0 0 1px var(--rail); color: var(--haze); font-size: var(--step--1); line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 .share__side { display: grid; gap: 16px; min-width: 0; }
-.share__phone { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: var(--radius); background: rgba(18, 39, 94, 0.5); color: var(--haze); font-size: var(--step--1); line-height: 1.4; }
-.share__phone .qr { flex: none; width: 104px; height: 104px; border-radius: 8px; }
-.share__phone strong { display: block; color: var(--flood); font-size: var(--step-0); }
+.share__phone { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: var(--radius); background: rgba(18, 39, 94, 0.5); color: var(--haze); font-size: 0.95rem; line-height: 1.4; }
+.share__phone .qr { flex: none; width: 116px; height: 116px; border-radius: 8px; }
+.share__phone strong { display: block; margin-bottom: 2px; color: var(--flood); font-size: var(--step-1); }
 
 /* --------------------------------------------------------------- breakpoints */
 @media (min-width: 640px) {
@@ -2612,6 +2644,8 @@ video.share__media { background: #000; }
   .share__side { position: sticky; top: 0; }
   .share__preview, .share__preview.is-wide, .share__preview.is-held { height: min(66vh, 600px); height: min(66dvh, 600px); }
   .share__side:has(.share__phone) .share__preview { height: min(44vh, 440px); height: min(44dvh, 440px); }
+  .share__grid--saved .share__preview, .share__grid--saved .share__preview:not(.is-held) { height: auto; min-height: 0; }
+  .share__grid--saved .share__preview .share__media { max-height: min(56vh, 520px); max-height: min(56dvh, 520px); }
   .form-2col { grid-template-columns: 1fr 1.1fr; }
   .char-detail { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
   .key-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }

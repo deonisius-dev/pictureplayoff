@@ -91,6 +91,6 @@ Follow the code, and say in your reply which doc is out of date.
 ## Keeping the docs current
 
 - Changed a rule? Update `docs/GAME_RULES.md` and the How to play sheet (`rulesSheet` in `screens/room.js`).
-- Changed something players see? Update `docs/GUIDE.md`; touch `README.md` only for installing and setting up.
+- Changed something players see? Update `docs/GUIDE.md`, and add a line under **Unreleased** in `CHANGELOG.md`; touch `README.md` only for installing and setting up.
 - Decided something by a test or a trade-off? Add it to the area's note in `docs/design/`, with the date and the numbers.
 - This file only takes rules that apply to most tasks, or that stop a mistake agents made twice. No feature descriptions and no changelog here: `tests/test_docs.py` keeps it under 16 KiB.
