@@ -8,7 +8,7 @@
 // - "live": the browser records the card while it plays, so it takes as long as the video, and the page has to stay
 //   open and on screen. Chrome and Edge on another device on the Wi-Fi, and older iPhones.
 // Firefox has neither with sound that the networks take.
-import { audioEntry, readMp4, videoEntry, writeMp4 } from "./mp4.js";
+import { audioEntry, lengthenSound, readMp4, soundDescription, videoEntry, writeMp4 } from "./mp4.js";
 
 const RATE = 48000; // the sound's samples a second
 const SOUND_BITS = 192000;
@@ -140,10 +140,12 @@ export async function loadSound(url, signal) {
 }
 
 function samplesOf(sound, seconds) {
-  const length = Math.min(sound.length, Math.round(seconds * RATE));
+  const whole = Math.round(seconds * RATE);
+  const length = Math.min(sound.length, whole);
   const fade = Math.min(length, Math.round(0.25 * RATE));
   return [0, 1].map((channel) => {
-    const samples = sound.getChannelData(Math.min(channel, sound.numberOfChannels - 1)).slice(0, length);
+    const samples = new Float32Array(whole); // silent from where the music is over
+    samples.set(sound.getChannelData(Math.min(channel, sound.numberOfChannels - 1)).subarray(0, length));
     for (let i = 0; i < fade; i += 1) samples[length - 1 - i] *= i / fade;
     return samples;
   });
@@ -182,19 +184,6 @@ async function encodeSound(sound, seconds, signal) {
   if (problem) throw problem;
   // AAC-LC, 48 kHz, stereo, for an encoder that doesn't describe itself.
   return { kind: "audio", timescale: RATE, entry: audioEntry({ rate: RATE, channels: 2, config: config || Uint8Array.of(0x11, 0x90), bitrate: SOUND_BITS }), samples };
-}
-
-// An encoder describes its AAC in an AudioSpecificConfig, two bytes or a few more. Safari wraps it in the descriptors
-// it goes into an MP4 with: it's the one tagged 5 in there.
-function soundDescription(bytes) {
-  if (bytes[0] !== 3) return bytes;
-  for (let at = 1; at < bytes.length - 2; at += 1) {
-    if (bytes[at] !== 5) continue;
-    let from = at + 1;
-    while (bytes[from] === 0x80) from += 1;
-    if (from + 1 + bytes[from] <= bytes.length && bytes[from] >= 2) return bytes.slice(from + 1, from + 1 + bytes[from]);
-  }
-  return null;
 }
 
 const bytesOf = (source) => (ArrayBuffer.isView(source) ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength).slice() : new Uint8Array(source).slice());
@@ -251,6 +240,7 @@ const mp4Blob = (tracks) => new Blob(writeMp4(tracks), { type: "video/mp4" });
 // `canvas`: the card, drawn; `draw(seconds)`: draws the picture as it is at that moment of the music; `sound`: the
 // music (loadSound); `seconds`: how long the video is; `way`: filmWay's; `onProgress(share)`: how far it is, 0 to 1;
 // `onStream(stream)`: what's being recorded, for a <video> on the page (a phone keeps its screen on while one plays).
+// `ending`: what comes after it (lib/ending.js), { seconds, begin }: begin() gives its draw(seconds), a new one for each try.
 // An encoder that goes silent halfway is given up on, and the video recorded instead.
 export async function filmPicture(options) {
   return withFallback(options, encodePicture, recordPicture);
@@ -274,7 +264,15 @@ async function withFallback({ way, onProgress = () => {}, onStream = () => {}, .
   }
 }
 
-function recordPicture({ canvas, draw, sound, seconds, fps = 30, onProgress, onStream, signal }) {
+// The whole of it: the video itself, and then its ending.
+function withEnding({ draw, seconds, ending = null }) {
+  if (!ending) return { draw, seconds };
+  const last = ending.begin();
+  return { draw: (at) => (at < seconds ? draw(at) : last(at - seconds)), seconds: seconds + ending.seconds };
+}
+
+function recordPicture({ canvas, sound, fps = 30, onProgress, onStream, signal, ...film }) {
+  const { draw, seconds } = withEnding(film);
   draw(0);
   const connect = (context, out) => {
     const [left, right] = samplesOf(sound, seconds);
@@ -297,7 +295,8 @@ function recordPicture({ canvas, draw, sound, seconds, fps = 30, onProgress, onS
   return record({ canvas, fps, seconds, draw, connect, signal, onProgress, onStream });
 }
 
-async function encodePicture({ canvas, draw, sound, seconds, fps = 30, onProgress, signal }) {
+async function encodePicture({ canvas, sound, fps = 30, onProgress, signal, ...film }) {
+  const { draw, seconds } = withEnding(film);
   draw(0);
   const pictures = await frameEncoder(canvas, fps, signal);
   try {
@@ -314,7 +313,7 @@ async function encodePicture({ canvas, draw, sound, seconds, fps = 30, onProgres
   }
 }
 
-async function encodeMovie({ canvas, paint, url, onProgress, signal }) {
+async function encodeMovie({ canvas, paint, url, ending = null, onProgress, signal }) {
   const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`The movie didn't load (${response.status}).`);
   const source = readMp4(await response.arrayBuffer()); // another kind of file than the usual (a custom AI's) is recorded
@@ -325,10 +324,12 @@ async function encodeMovie({ canvas, paint, url, onProgress, signal }) {
   const length = video.samples.reduce((sum, sample) => sum + sample.duration, 0) / video.timescale;
   const fps = Math.min(60, Math.max(10, Math.round(video.samples.length / length)));
   const pictures = await frameEncoder(canvas, fps, signal);
+  const more = ending ? Math.round(ending.seconds * fps) : 0;
   const ready = [];
   let problem = null;
   const decoder = new VideoDecoder({ output: (frame) => ready.push(frame), error: (error) => { problem = error; } });
   let done = 0;
+  let over = 0; // when the pictures shown so far end
   const drain = async () => {
     while (ready.length) {
       const frame = ready.shift();
@@ -337,11 +338,12 @@ async function encodeMovie({ canvas, paint, url, onProgress, signal }) {
         paint(frame);
         frame.close();
         await pictures.add(Math.max(0, at));
+        over = Math.max(0, at) + 1 / fps;
       } else {
         frame.close(); // before the movie's first picture
       }
       done += 1;
-      onProgress(done / video.samples.length);
+      onProgress(done / (video.samples.length + more));
     }
   };
   try {
@@ -359,7 +361,13 @@ async function encodeMovie({ canvas, paint, url, onProgress, signal }) {
     await finish(decoder);
     if (problem) throw problem;
     await drain();
-    return mp4Blob([await pictures.done(), audio]);
+    const draw = ending?.begin();
+    for (let i = 0; i < more; i += 1) {
+      draw(i / fps);
+      await pictures.add(over + i / fps);
+      onProgress((done + i + 1) / (done + more));
+    }
+    return mp4Blob([await pictures.done(), more ? lengthenSound(audio, over + more / fps) : audio]);
   } finally {
     for (const frame of ready) frame.close();
     if (decoder.state !== "closed") decoder.close();
@@ -428,18 +436,25 @@ async function record({ canvas, fps, seconds, draw, connect, signal, onProgress,
   }
 }
 
-async function recordMovie({ canvas, paint, url, onProgress, onStream, signal }) {
+async function recordMovie({ canvas, paint, url, ending = null, onProgress, onStream, signal }) {
   const video = document.createElement("video");
   Object.assign(video, { src: url, playsInline: true, preload: "auto" });
   await new Promise((resolve, reject) => {
     video.onloadeddata = resolve;
     video.onerror = () => reject(new Error("The movie didn't load."));
   });
+  const length = Math.max(0.5, video.duration - 0.05);
+  let since = 0; // the movie's own clock stops with it: from there on it's the page's
+  const clock = () => {
+    if (!video.ended && video.currentTime < length) return video.currentTime;
+    since ||= performance.now();
+    return length + (performance.now() - since) / 1000;
+  };
   try {
-    return await record({ canvas, fps: 30, seconds: Math.max(0.5, video.duration - 0.05), signal, onProgress, onStream, draw: () => paint(video),
+    return await record({ canvas, fps: 30, ...withEnding({ draw: () => paint(video), seconds: length, ending }), signal, onProgress, onStream,
       connect: (context, out) => {
         context.createMediaElementSource(video).connect(out);
-        return { start: () => video.play(), clock: () => (video.ended ? video.duration : video.currentTime), stop: () => video.pause() };
+        return { start: () => video.play(), clock, stop: () => video.pause() };
       } });
   } finally {
     video.removeAttribute("src");

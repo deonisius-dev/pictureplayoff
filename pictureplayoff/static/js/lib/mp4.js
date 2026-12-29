@@ -63,6 +63,37 @@ export function audioEntry({ rate, channels, config, bitrate = 0 }) {
   return box("mp4a", new Uint8Array(6), u16(1), new Uint8Array(8), u16(channels, 16, 0, 0), u32(rate * 65536), full("esds", 0, 0, esds));
 }
 
+// An encoder describes its AAC in an AudioSpecificConfig, two bytes or a few more. In an MP4 (and from Safari's encoder) it
+// comes in the descriptors around it: it's the one tagged 5 in there.
+export function soundDescription(bytes) {
+  if (bytes[0] !== 3) return bytes;
+  for (let at = 1; at < bytes.length - 2; at += 1) {
+    if (bytes[at] !== 5) continue;
+    let from = at + 1;
+    while (bytes[from] === 0x80) from += 1;
+    if (from + 1 + bytes[from] <= bytes.length && bytes[from] >= 2) return bytes.slice(from + 1, from + 1 + bytes[from]);
+  }
+  return null;
+}
+
+// A read sound track that plays for `seconds`, with silence after its own end. Its own samples stay as they are: a silent
+// one of AAC is only its channels with nothing in them, the same at every rate. Another kind of sound, or of AAC, stays as
+// long as it was.
+const SILENT = { 1: [0x01, 0x18, 0x20, 0x07], 2: [0x21, 0x10, 0x04, 0x60, 0x8c, 0x1c] };
+
+export function lengthenSound(track, seconds) {
+  if (!track) return track;
+  const { entry, samples, timescale, skip = 0 } = track;
+  const esds = entry.findIndex((_, at) => entry[at] === 0x65 && entry[at + 1] === 0x73 && entry[at + 2] === 0x64 && entry[at + 3] === 0x73);
+  const config = esds > 0 ? soundDescription(entry.slice(esds + 8)) : null;
+  const silent = config?.length >= 2 && config[0] >> 3 === 2 ? SILENT[(config[1] >> 3) & 15] : null; // plain AAC, mono or stereo
+  const { duration } = samples[0];
+  const missing = seconds * timescale - (samples.reduce((sum, sample) => sum + sample.duration, 0) - skip);
+  if (!silent || !duration || missing <= 0) return track;
+  const more = Array.from({ length: Math.ceil(missing / duration) }, () => ({ data: Uint8Array.from(silent), pts: 0, duration, key: true }));
+  return { ...track, samples: [...samples, ...more] };
+}
+
 // [value, value, ...] as runs: [[count, value], ...]
 function runs(values) {
   const out = [];

@@ -49,15 +49,17 @@ After the last round, the host taps **Crown the champion** (it waits for any vid
 
 Once a round's results are in, every picture and winner video has a **Share** button: in the picture viewer, under the winning picture, and under the video. So do the pictures and movies in the Gallery and the Lounge.
 
-**On a phone or tablet**, tap **Share**, then **Save the picture**. It joins your own photos, and you post it from Facebook, Instagram, TikTok, WhatsApp or any other app, as you would any photo. The steps on the screen are for the phone in your hand: on an iPhone, for example, you press and hold the picture, then tap **Save to Photos**. The words to go with it are under **Text for your post**, to copy.
+**On a phone or tablet**, tap **Share**, then the app you want, such as Facebook, Instagram, TikTok or WhatsApp. The steps on the screen are for that app and the phone in your hand, with a small drawing of each button. First your picture joins your own photos: on an iPhone, for example, you press and hold it, then tap **Save to Photos**. Then a button opens the app, and the steps show where to tap in it. **Another app, or just save it** is for everything else. The words to go with it are under **Text for your post**, to copy.
 
-**On a computer**, click the network you want, and follow the steps. Your picture is saved in your **Downloads** folder first, and the steps say what it's called. On the computer running the game, **Show me** opens the folder with your picture marked. Then a button opens the site, beside the steps where there's room, and they tell you what to click there. X, Threads, WhatsApp and Telegram have your text in already; for the others it's under **Text for your post**, to copy.
+A video takes a few more taps on an iPhone or iPad, because Safari keeps it in its downloads. The steps show where that is, and how to hand it to your app from there.
+
+**On a computer**, click the network you want, and follow the steps. Your picture is saved in your **Downloads** folder first, and the steps say what it's called. On the computer running the game, **Show me** opens the folder with your picture marked. Then a button opens the site, beside the steps where there's room, and they show you what to click there. X, Threads, WhatsApp and Telegram have your text in already; for the others it's under **Text for your post**, to copy.
 
 Rather use your phone? Point its camera at the square code beside the picture. The picture opens there, for any of your apps. **Email or message** opens your computer's own share menu, and **Save** and **Copy** work for everything else.
 
-- **PicturePlayoff border** adds the topic and a small PicturePlayoff.com line. **Just the picture** adds nothing. The preview shows exactly what you'll share.
+- **PicturePlayoff border** adds a thin border with the topic and PicturePlayoff.com. Your picture stays practically as large as without it. A video also ends with the game's name, for three seconds. **Just the picture** adds nothing. The preview shows exactly what you'll share.
 - A picture with music can also be a **Video with music**, which moves with it. It gets ready on your own device, in a few seconds or in the time it takes to play.
-- **Shape and text** has the rest: **Post** is made for the feed, **Story** fills a phone's screen, and **Chat** keeps the picture's own shape. You can change the words above the picture, and the text to post with it.
+- **Shape and text** has the rest: **Normal** keeps the picture's own shape, and **Story** fills a phone's screen. You can change the words on the border, and the text to post with it.
 
 Ask the people in a picture before you post it, and if a site asks whether it was made with AI, say yes.
 

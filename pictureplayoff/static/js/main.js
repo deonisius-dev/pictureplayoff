@@ -692,7 +692,7 @@ document.addEventListener("click", (event) => {
   if (!el || el.disabled) return;
   const action = getAction(el.dataset.action);
   if (action) {
-    event.preventDefault();
+    if (!el.matches("a[target]")) event.preventDefault(); // a link to somewhere else opens as well (the share sheet's apps)
     action(el, event, el.closest("form"));
     followViewerMusic(); // a picture opened, or the next one: its music starts during the tap
     followViewerVideo(); // and a movie plays

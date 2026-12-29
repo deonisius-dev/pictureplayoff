@@ -2524,17 +2524,21 @@ body.is-watch .ov__topic { font-size: clamp(3rem, 8vw, 9rem); }
 .lightbox__share { min-height: 44px; padding: 0 18px 0 14px; }
 .sheet.share { z-index: 100; }
 .share .sheet__body { padding-top: 4px; }
+.share__title { display: flex; align-items: center; gap: 2px; margin-left: -12px; font-size: min(1em, 6.6vw); }
+.share__title .btn--icon { flex: none; margin: -8px 0; font-size: 1rem; }
+.share__last { display: flex; flex-wrap: wrap; gap: 10px; }
+.share__last .btn { flex: 1 1 auto; }
 .share__grid { display: grid; gap: 16px; }
 .share__options { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .share__preview { position: relative; display: grid; place-items: center; height: min(40vh, 420px); height: min(40dvh, 420px); min-height: 190px; }
-.share__preview.is-wide { height: min(34vh, 340px); height: min(34dvh, 340px); }
+.share__preview.is-own { height: min(32vh, 340px); height: min(32dvh, 340px); }
 .share__media, .share__stage > * { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 10px; box-shadow: 0 0 0 1px rgba(168, 184, 224, 0.28), 0 18px 40px -18px #000; }
 .share__media { grid-area: 1 / 1; min-height: 0; -webkit-user-select: none; user-select: none; }
 video.share__media { background: #000; }
 .share__stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 /* Saving with press and hold, on an iPhone: the menu isn't kept from it, and both steps are in sight under it. */
 .share__preview.is-held { height: auto; min-height: 0; }
-.share__preview.is-held .share__media { max-height: min(28vh, 340px); max-height: min(28dvh, 340px); }
+.share__preview.is-held .share__media { max-height: min(26vh, 340px); max-height: min(26dvh, 340px); }
 .share__preview.is-held .share__media { -webkit-touch-callout: default; }
 .share__options .seg--choice { display: flex; flex-wrap: nowrap; }
 .share__options .seg--choice .seg__opt { flex: 1 1 0; min-height: 44px; padding: 6px 8px; font-size: 0.95rem; line-height: 1.2; text-wrap: balance; }
@@ -2556,8 +2560,8 @@ video.share__media { background: #000; }
 .share__kept > .icon { flex: none; margin-top: 3px; color: var(--ok); }
 .share__kept > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
 .share__more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.share__more .btn { flex: 1 1 auto; min-height: 44px; padding: 0 12px; gap: 6px; font-size: 0.95rem; }
-.share__shape-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.share__more .btn { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 12px; gap: 6px; font-size: 0.95rem; line-height: 1.25; white-space: normal; text-wrap: balance; }
+.share__shape-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .share__shape { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 6px 4px; font-size: 0.95rem; border: 1px solid var(--rail); border-radius: var(--radius); background: rgba(18, 39, 94, 0.5); color: var(--haze); font-weight: 700; }
 .share__shape:hover { border-color: var(--haze); }
 .share__shape.is-on { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); background: rgba(255, 184, 28, 0.1); color: var(--flood); }
@@ -2567,10 +2571,8 @@ video.share__media { background: #000; }
 .share__shape.is-on .share__glyph { color: var(--amber); }
 .share__glyph--tall { width: 20px; height: 35px; }
 .share__glyph--tall::before { height: 12px; }
-.share__glyph--post { width: 26px; height: 32px; }
-.share__glyph--post::before { height: 17px; }
-.share__glyph--wide { width: 34px; height: 28px; align-items: start; }
-.share__glyph--wide::before { height: 19px; }
+.share__glyph--own { width: 34px; height: 28px; align-items: start; }
+.share__glyph--own::before { height: 20px; }
 .share__details { border-bottom: 1px solid rgba(38, 70, 143, 0.6); }
 .share__details .fold__body { align-items: stretch; }
 .share__details .fold__body > .field > .input { max-width: none; }
@@ -2601,6 +2603,8 @@ video.share__media { background: #000; }
 .share__steps--big { gap: 18px; }
 /* In a narrow window the steps come first: the picture has been seen, and the phone is the other way. */
 @media (max-width: 639px) {
+  .share__net { font-size: 0.8125rem; }
+  .share__grid--saved.is-under-way .share__side { display: none; }
   .share__grid--steps .share__side { order: 2; }
   .share__grid--steps .share__preview { display: none; }
 }
@@ -2614,14 +2618,79 @@ video.share__media { background: #000; }
 .share__step-title { font-weight: 700; }
 /* A phone's steps: the picture is only there to be recognized, so that they fit under it. */
 .share__grid--saved .share__preview:not(.is-held) { height: min(19vh, 220px); height: min(19dvh, 220px); min-height: 96px; }
-/* The arrow Safari shows once something is downloaded, as it looks there: beside the address on an iPhone, on its own on an iPad. */
-.share__arrow { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border: 0.09em solid currentColor; border-radius: 50%; font-size: 0.95em; font-weight: 700; line-height: 1; vertical-align: -0.14em; }
-.share__arrow.is-blue { border-color: #0A84FF; background: #0A84FF; color: #FFF; }
+.share__steps--big a.btn { max-width: 100%; }
+.share__steps .fold { align-self: stretch; }
+.share__steps .fold .share__steps { padding: 6px 0 2px; }
 .share__where { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .share__finish { display: flex; gap: 10px; align-items: flex-start; padding-left: 7px; font-size: 1.0625rem; font-weight: 700; line-height: 1.4; }
 .share__finish .icon { flex: none; margin: 2px 13px 0 0; color: var(--ok); }
 .share__text { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--night-deep); box-shadow: inset 0 0 0 1px var(--rail); color: var(--haze); font-size: var(--step--1); line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 .share__side { display: grid; gap: 16px; min-width: 0; }
+/* The drawings beside the steps (lib/howto.js): small copies of what's on people's own screens, so they keep those screens'
+   light colors. The place to tap has a ring, in a red that stands out on light and dark alike. */
+.howto-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
+.howto { min-width: 0; max-width: 100%; border-radius: 14px; background: #F2F2F7; box-shadow: 0 12px 26px -16px #000; color: #1C1C1E; font: 500 0.875rem/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
+.howto .icon, .share__steps--big .howto .icon { flex: none; width: 20px; height: 20px; vertical-align: middle; }
+.howto__line { display: block; height: 7px; border-radius: 4px; background: #CFCFD6; }
+.howto__line.is-blue { background: #A9D0FF; }
+.howto__blue { color: #007AFF; font-weight: 600; }
+.howto__ring { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 11px; }
+.howto__ring::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--live); border-radius: inherit; animation: howto-ring 1.8s ease-in-out infinite; pointer-events: none; }
+.howto__ring.is-round { padding: 6px; border-radius: 50%; }
+.howto__ring.is-app { padding: 4px; border-radius: 15px; }
+@keyframes howto-ring { 50% { transform: scale(1.05); opacity: 0.7; } }
+.howto--question { display: grid; gap: 7px; width: 236px; padding: 14px 14px 10px; }
+.howto__answers { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.howto__mark { display: inline-grid; place-items: center; flex: none; width: 17px; height: 17px; border-radius: 50%; background: #007AFF; }
+.howto__mark svg { width: 13px; height: 13px; fill: none; stroke: #FFF; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.howto-inline { display: inline-block; vertical-align: -0.22em; }
+.howto-inline .howto__mark { width: 1.3em; height: 1.3em; }
+.howto-inline .howto__mark svg { width: 1em; height: 1em; }
+.howto-inline .icon { width: 1.4em; height: 1.4em; }
+.howto--bar { padding: 4px 16px 4px 6px; border-radius: 99px; }
+.howto__pill { display: flex; align-items: center; gap: 12px; }
+.howto__lines { flex-direction: column; align-items: flex-start; gap: 3px; padding: 5px 9px 7px; }
+.howto__lines > i { width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
+.howto__lines > i:last-of-type { width: 12px; }
+.howto__host { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.howto--item { padding: 5px 6px; }
+.howto--tools { display: flex; align-items: center; gap: 12px; padding: 4px 14px 4px 5px; border-radius: 99px; }
+.howto__found b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.howto--phone, .howto--tablet { position: relative; display: grid; align-items: center; background: #FFF; }
+.howto--phone { width: 80px; height: 146px; border-radius: 16px; }
+.howto--tablet { width: 126px; height: 156px; }
+.howto--phone > img, .howto--tablet > img { width: 100%; }
+.howto__close { position: absolute; top: 7px; left: 7px; color: #8E8E93; }
+.howto--phone .howto__corner { position: absolute; right: 5px; bottom: 5px; }
+.howto--tablet .howto__corner { position: absolute; top: 5px; right: 5px; }
+.howto--apps { display: flex; align-items: center; gap: 9px; padding: 9px 0 9px 12px; overflow: hidden; }
+.howto__app { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 11px; background: var(--tile, #CFCFD6); color: var(--ink, #1C1C1E); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
+.howto__app.is-last { margin-right: -16px; }
+.howto__app svg { width: 25px; height: 25px; }
+.howto--menu { display: grid; gap: 4px; min-width: 210px; padding: 10px 8px; }
+.howto__option { display: flex; align-items: center; gap: 12px; padding: 6px 11px; font-size: 0.9375rem; }
+.howto__option:not(.howto__ring) { color: #A3A3AB; }
+.howto--files { display: grid; grid-template-columns: auto minmax(0, 112px); min-width: 0; overflow: hidden; }
+.howto__folders { display: grid; align-content: start; justify-items: start; gap: 8px; padding: 11px 8px; background: #E2E2E9; }
+.howto__folders > .howto__line { margin-left: 10px; }
+.howto__found { display: grid; align-content: center; gap: 6px; padding: 10px; background: #FFF; font-size: 0.75rem; text-align: center; }
+.howto__found img { width: 100%; border-radius: 4px; }
+/* A button's symbol in a sentence, and its place on a small screen beside it. */
+.howto-symbol { display: inline-grid; place-items: center; flex: none; width: 1.75em; height: 1.75em; border-radius: 0.5em; background: var(--tile, #F2F2F7); color: var(--ink, #1C1C1E); vertical-align: -0.52em; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.howto-symbol.is-round { border-radius: 50%; }
+.howto-symbol .icon, .share__steps--big .howto-symbol .icon { width: 1.25em; height: 1.25em; vertical-align: middle; }
+.share__steps > li.has-spot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
+.share__steps > li.has-spot .share__hint { margin-top: 8px; }
+.howto-spot { position: relative; display: block; flex: none; border: 2px solid var(--dim); border-radius: 13px; background: rgba(7, 18, 48, 0.75); }
+.howto-spot--phone { width: 62px; height: 112px; }
+.howto-spot--tablet { width: 92px; height: 116px; }
+.howto-spot--window { width: 112px; height: 80px; border-radius: 9px; }
+.howto-spot__screen { position: absolute; inset: 13px 9px; border-radius: 4px; background: repeating-linear-gradient(rgba(113, 132, 184, 0.34) 0 5px, transparent 5px 13px); }
+.howto-spot--window::before { content: ""; position: absolute; top: 6px; left: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--dim); box-shadow: 8px 0 0 var(--dim), 16px 0 0 var(--dim); }
+.howto-spot--window .howto-spot__screen { inset: 18px 12px 10px; }
+.howto-spot__at { position: absolute; transform: translate(-50%, -50%); font-size: 0.875rem; line-height: 1; }
+.howto-spot__at .howto__ring { padding: 4px; background: var(--night-deep); }
+.howto-spot__at .howto-symbol { vertical-align: top; }
 .share__phone { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: var(--radius); background: rgba(18, 39, 94, 0.5); color: var(--haze); font-size: 0.95rem; line-height: 1.4; }
 .share__phone .qr { flex: none; width: 116px; height: 116px; border-radius: 8px; }
 .share__phone strong { display: block; margin-bottom: 2px; color: var(--flood); font-size: var(--step-1); }
@@ -2642,8 +2711,11 @@ video.share__media { background: #000; }
   .sheet__panel--wide { width: min(860px, 100%); }
   .share__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 26px; align-items: start; }
   .share__side { position: sticky; top: 0; }
-  .share__preview, .share__preview.is-wide, .share__preview.is-held { height: min(66vh, 600px); height: min(66dvh, 600px); }
+  .share__preview, .share__preview.is-held { height: min(66vh, 600px); height: min(66dvh, 600px); }
   .share__side:has(.share__phone) .share__preview { height: min(44vh, 440px); height: min(44dvh, 440px); }
+  /* A card in the picture's own shape gets just the room it takes, so it sits at the top beside the choices. */
+  .share__preview.is-own, .share__side:has(.share__phone) .share__preview.is-own { height: auto; min-height: 0; aspect-ratio: var(--card); max-height: min(66vh, 600px); max-height: min(66dvh, 600px); }
+  .share__side:has(.share__phone) .share__preview.is-own { max-height: min(44vh, 440px); max-height: min(44dvh, 440px); }
   .share__grid--saved .share__preview, .share__grid--saved .share__preview:not(.is-held) { height: auto; min-height: 0; }
   .share__grid--saved .share__preview .share__media { max-height: min(56vh, 520px); max-height: min(56dvh, 520px); }
   .form-2col { grid-template-columns: 1fr 1.1fr; }

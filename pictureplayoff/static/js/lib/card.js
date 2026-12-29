@@ -1,27 +1,31 @@
-// Share cards: a picture (or a movie) laid out for a social network, drawn on a canvas. share.js shows them and
-// lib/film.js makes videos of them. Nothing here touches the page or the server.
+// Share cards: a picture (or a movie) laid out for a social network, drawn on a canvas. share.js shows them, lib/film.js
+// makes videos of them and lib/ending.js ends those. Nothing here touches the page or the server.
 //
-// The picture is the point, so it always gets the card's whole width, and nothing is ever drawn over it. A phone's
-// screen or a feed post is taller than the game's 4:3 pictures, and that spare room takes the round's topic (above:
-// the joke's setup) and one small line that says where the picture comes from (below). The room around them is the
-// picture itself, out of focus and dark, so each card has its own picture's light. Without the words, that's all
-// there is around it.
-//
-// Three shapes: "tall" fills a phone's screen (TikTok, Reels, Stories), "post" is the tallest a feed shows whole
-// (Instagram, Facebook), and "wide" keeps the picture's own shape for chats, with a slim strip under it for the words.
+// The picture is the point: nothing is ever drawn over it, and nobody should have to choose between a large picture and
+// one that says where it's from. So the border is as thin as it gets. Two shapes:
+// - "own" keeps the picture's own shape, so a feed shows it as large as it would without a border: a hair of a frame all
+//   around, and on its lower edge the round's topic (the joke's setup) and the game's address.
+// - "tall" fills a phone's screen (TikTok, Reels, Stories). The apps leave room above and below a wide picture there, so
+//   the picture has the whole width all the same, and the words get that room. Around them is the picture itself, out of
+//   focus and dark, so each card has its own picture's light.
 
 export const SITE = "PicturePlayoff.com"; // the address on the card. A fork with a site of its own puts it here.
-export const SHAPES = ["tall", "post", "wide"];
+export const SHAPES = ["own", "tall"];
 
-const NIGHT = "#0B1A45";
-const FLOOD = "#F3F6FF";
-const HAZE = "#B9C6EA";
-const AMBER = "#FFB81C";
+export const NIGHT = "#0B1A45";
+export const FLOOD = "#F3F6FF";
+export const HAZE = "#B9C6EA";
+export const AMBER = "#FFB81C";
 
 // The apps draw their own buttons and captions over a tall video: nothing that has to be read goes under them. The top
 // 13% is Stories' and TikTok's bars, the bottom 20% the caption and the reply box (Instagram asks for 14% and 20%).
 const TALL = { width: 1080, height: 1920, top: 250, bottom: 384, side: 64, title: 104, lines: 4, gap: 44 };
-const POST = { width: 1080, height: 1350, top: 40, bottom: 40, side: 64, title: 96, lines: 3, gap: 34 };
+// The thin frame, in hundredths of the card's width: its edge, and the least its lower edge takes with the words on it.
+const EDGE = 0.8;
+const STRIP = 5.2;
+const LARGEST = 2048; // a picture's card is this wide at most: Facebook's largest, so it isn't made smaller there
+const LARGEST_VIDEO = 1440; // what every phone plays, and no more dots than a phone's screen has (a video encoder's limit):
+const DOTS = 1080 * 1920;
 const LEADING = 1.02; // a title's lines are set tight, as the game sets its topics
 
 const even = (value) => 2 * Math.round(value / 2); // a video's sides must be even
@@ -92,11 +96,11 @@ function evenLines(parts, count, width, at) {
 
 // ------------------------------------------------------------------ layout
 // Where everything goes on a card: { width, height, frame (the picture), title, sign }. `ratio`: the picture's width
-// over its height; `source`: its width in pixels; `title`: the words above it ("" for none); `signed`: with the line
-// that says where it's from, which starts with `made`; `measure(text, size, font)`: a text's width ("display" or "text").
-export function cardLayout({ shape, ratio, source = 2048, title = "", signed = true, made = "", video = false, measure }) {
-  return shape === "wide" ? wideLayout({ ratio, source, title, signed, made, video, measure })
-    : tallLayout(shape === "tall" ? TALL : POST, { ratio, title, signed, measure });
+// over its height; `source`: its width in pixels; `title`: the topic ("" for none); `signed`: with the border, and on it
+// where the picture is from; `measure(text, size, font)`: a text's width ("display" or "text").
+export function cardLayout({ shape, ratio, source = 2048, title = "", signed = true, video = false, measure }) {
+  return shape === "tall" ? tallLayout(TALL, { ratio, title, signed, measure })
+    : ownLayout({ ratio, source, title, signed, video, measure });
 }
 
 const KICKER = { size: 38, height: 50 }; // the topic's label
@@ -129,34 +133,35 @@ function tallLayout(box, { ratio, title, signed, measure }) {
   };
 }
 
-function wideLayout({ ratio, source, title, signed, made, video, measure }) {
-  // A picture keeps (up to) all its pixels; a video stays within what every phone plays.
-  const width = even(Math.min(Math.max(source, 1080), video ? 1440 : 2048));
-  const frame = { x: 0, y: 0, width, height: even(width / ratio) };
+function ownLayout({ ratio, source, title, signed, video, measure }) {
+  const edged = signed || Boolean(title);
+  const most = video ? Math.min(LARGEST_VIDEO, Math.sqrt(DOTS * ratio) * (edged ? 0.95 : 1)) : LARGEST;
+  // A picture keeps (up to) all its dots, and a small one is drawn larger so that the words on its edge are sharp.
+  const width = 2 * Math.floor(Math.min(Math.max(source, 1080) * (edged ? 1 + EDGE / 50 : 1), most) / 2);
+  const side = edged ? even((width * EDGE) / 100) : 0;
+  const frame = { x: side, y: side, width: width - 2 * side };
+  frame.height = even(frame.width / ratio);
+  if (!edged) return { width, height: frame.height, backdrop: false, frame, edge: null, title: null, sign: null };
   const unit = width / 100;
-  const strip = signed || title ? even(unit * 8) : 0;
-  const sign = signed ? { size: unit * 3.2, note: unit * 1.65, height: unit * 5.6, align: "right", x: width - unit * 2.6, y: frame.height + (strip - unit * 5.6) / 2 } : null;
-  const taken = signed ? signWidth(sign, made, measure) + unit * 8 : unit * 5.2;
-  let words = null;
-  if (title) {
-    // One line, or two smaller ones when the topic is long.
-    const fit = (size, least, most) => fitTitle(title, { width: width - taken, height: strip * 0.92, size, least, most, measure: (text, at) => measure(text, at, "display") });
-    words = fit(unit * 4.2, unit * 3, 1);
-    if (words?.cut) words = fit(unit * 3, unit * 2.2, 2);
-  }
+  const sign = signed ? { size: unit * 2.7, x: width - side - unit * 1.1, align: "right" } : null;
+  const room = width - 2 * side - unit * 2.2 - (sign ? signWidth(sign, measure) + unit * 3 : 0);
+  // One line, or more and smaller ones for a long topic, whose edge is a little wider then.
+  const words = [[3.1, 2.5, 1], [2.4, 2, 2], [2, 1.7, 3]].reduce((found, [size, least, lines]) => (found && !found.cut ? found
+    : fitTitle(title, { width: room, height: Infinity, size: unit * size, least: unit * least, most: lines, measure: (text, at) => measure(text, at, "display") })), null);
+  const tall = words ? words.lines.length * words.size * LEADING : 0;
+  const strip = even(Math.max(unit * STRIP, tall + unit * 1.8));
+  const top = frame.y + frame.height;
+  if (sign) Object.assign(sign, { y: top, height: strip });
   return {
-    width, height: frame.height + strip, backdrop: false, frame,
-    strip: strip ? { y: frame.height, height: strip } : null,
-    title: words ? { ...words, x: unit * 2.6, y: frame.height + (strip - words.lines.length * words.size * LEADING) / 2, align: "left", kicker: null } : null,
+    width, height: top + strip, backdrop: false, frame, edge: { y: top, height: strip },
+    title: words ? { ...words, x: side + unit * 1.1, y: top + (strip - tall) / 2, align: "left", kicker: null } : null,
     sign,
   };
 }
 
 const LOGO_RATIO = 308 / 360; // the crowned picture (components.js: logoMark)
 
-function signWidth(sign, made, measure) {
-  return sign.size * 1.5 * LOGO_RATIO + sign.size * 0.36 + Math.max(measure(SITE, sign.size, "display"), measure(made, sign.note, "text"));
-}
+const signWidth = (sign, measure) => sign.size * (1.5 * LOGO_RATIO + 0.36) + measure(SITE, sign.size, "display");
 
 // ----------------------------------------------------------------- drawing
 export const fontOf = (size, font, stacks) => `${font === "display" ? 700 : 600} ${size}px ${stacks[font]}`;
@@ -167,7 +172,7 @@ export const fontOf = (size, font, stacks) => `${font === "display" ? 700 : 600}
 // the room stays dark enough to read the words on (BRIGHTEST, of 255).
 const BRIGHTEST = 78;
 
-function drawBackdrop(context, picture, { width, height }) {
+export function drawBackdrop(context, picture, { width, height }) {
   const small = document.createElement("canvas");
   small.width = 72;
   small.height = Math.round((72 * height) / width);
@@ -247,7 +252,7 @@ function blur(image, radius) {
 // Everything on the card but the picture itself. `words`: { topic, made } ("Topic", "Made in the party game"), in the
 // screen's language; `logo`: the crowned picture, loaded; `stacks`: the page's font stacks ({ display, text }).
 export function drawCard(context, layout, { picture, logo, words, stacks }) {
-  const { width, height, frame, title, sign, strip } = layout;
+  const { width, height, frame, title, sign } = layout;
   if (layout.backdrop) {
     drawBackdrop(context, picture, layout);
     // A soft shadow lifts the picture off the room behind it.
@@ -257,9 +262,9 @@ export function drawCard(context, layout, { picture, logo, words, stacks }) {
     context.fillStyle = "#000";
     context.fillRect(frame.x, frame.y, frame.width, frame.height);
     context.restore();
-  } else if (strip) {
+  } else if (layout.edge) {
     context.fillStyle = NIGHT;
-    context.fillRect(0, strip.y, width, height - strip.y);
+    context.fillRect(0, 0, width, height);
   }
   context.textBaseline = "alphabetic";
   if (title) {
@@ -319,29 +324,36 @@ function drawPose(context, { x, y, width, height }, picture, pose) {
   context.restore();
 }
 
-// Where the picture is from: the logo, then a quiet "Made in the party game" over the name, which is the address.
+// Where the picture is from: the logo and the name, which is the address. Where there's room (`sign.note`), a quiet "Made
+// in the party game" goes over it.
 function drawSign(context, sign, { logo, words, stacks }) {
   const logoHeight = sign.size * 1.5;
   const logoWidth = logoHeight * LOGO_RATIO;
   const gap = sign.size * 0.36;
+  context.font = fontOf(sign.note || sign.size, "text", stacks);
+  const noteWidth = sign.note ? context.measureText(words.made).width : 0;
   context.font = fontOf(sign.size, "display", stacks);
-  const parts = [["Picture", FLOOD], ["Playoff", AMBER], [SITE.slice("PicturePlayoff".length), HAZE]];
-  const widths = parts.map(([text]) => context.measureText(text).width);
-  const nameWidth = widths.reduce((sum, value) => sum + value, 0);
-  context.font = fontOf(sign.note, "text", stacks);
-  const noteWidth = context.measureText(words.made).width;
-  const total = logoWidth + gap + Math.max(nameWidth, noteWidth);
+  const total = logoWidth + gap + Math.max(nameWidth(context), noteWidth);
   const left = sign.align === "right" ? sign.x - total : sign.x - total / 2;
   const middle = sign.y + sign.height / 2;
   if (logo) context.drawImage(logo, left, middle - logoHeight / 2, logoWidth, logoHeight);
-  let x = left + logoWidth + gap;
-  context.textAlign = "left";
+  const x = left + logoWidth + gap;
+  drawName(context, x, middle + sign.size * (sign.note ? 0.58 : 0.36));
+  if (!sign.note) return;
   context.fillStyle = HAZE;
+  context.font = fontOf(sign.note, "text", stacks);
   context.fillText(words.made, x, middle - sign.size * 0.36);
-  context.font = fontOf(sign.size, "display", stacks);
-  parts.forEach(([text, color], index) => {
+}
+
+// The address in the title's two colors, Picture in white and Playoff in amber, in the font that's set.
+const NAME = [["Picture", FLOOD], ["Playoff", AMBER], [SITE.slice("PicturePlayoff".length), HAZE]];
+const nameWidth = (context) => NAME.reduce((sum, [text]) => sum + context.measureText(text).width, 0);
+
+function drawName(context, x, y) {
+  context.textAlign = "left";
+  for (const [text, color] of NAME) {
     context.fillStyle = color;
-    context.fillText(text, x, middle + sign.size * 0.58);
-    x += widths[index];
-  });
+    context.fillText(text, x, y);
+    x += context.measureText(text).width;
+  }
 }
