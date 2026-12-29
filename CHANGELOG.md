@@ -2,7 +2,7 @@
 
 Notable changes for players and hosts, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow `__version__` in `pictureplayoff/__init__.py`.
 
-## Unreleased
+## 1.6.1 - 2026-12-28
 
 ### Added
 
