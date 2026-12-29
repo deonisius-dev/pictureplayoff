@@ -2,6 +2,25 @@
 
 Notable changes for players and hosts, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow `__version__` in `pictureplayoff/__init__.py`.
 
+## 1.6.1 - 2026-12-28
+
+### Added
+
+- **Videos end with the game's name.** A movie, or a picture with its music, shared with the PicturePlayoff border ends by pulling back into the crowned golden frame, with the game's name and address. **Just the movie** ends as it was made.
+- **A button that opens the app.** On a phone or tablet, sharing starts with the app you want: Facebook, Instagram, TikTok, X, WhatsApp, Telegram, Threads or Reddit. The steps save your picture, open that app, and show where to tap in it. Without the app, its website opens.
+- **Pictures of what to tap.** Every step that sends you somewhere has a small drawing of it: the button in the app or on the site, the phone's own menu, the Downloads folder.
+
+### Changed
+
+- **The PicturePlayoff border is thin now**, so your picture is practically as large with it as without it. It keeps the picture's own shape, with the topic and PicturePlayoff.com on its lower edge. **Story**, which fills a phone's screen, is still there under **Shape and text**.
+- **Sharing a video from an iPhone or iPad** has new steps. They show where Safari puts it, how to hand it to your app from there, and how to get back.
+- The text to post names the game's site as pictureplayoff.com, without the https://. Some mail programs turned that into a long address nobody recognizes.
+- In Russian, the choice is called «В рамке PicturePlayoff».
+
+### Fixed
+
+- The steps for Instagram and Telegram on a computer left out a click.
+
 ## 1.6.0 - 2026-12-26
 
 The number skips ahead because test versions before the first public release went up to 1.5.8.

@@ -49,6 +49,14 @@ export function playersById(room) {
 
 // The crowned picture from static/img/icon.svg, whose painting happens to smile. The navy outline behind the
 // crown parts it from the frame. Keep the two drawings the same.
+const LOGO_CROWN = `<g fill="#0B1A45">
+        <circle cx="224" cy="132" r="20"/><circle cx="300" cy="112" r="20"/><circle cx="376" cy="132" r="20"/>
+        <path d="M232 188 224 132 267.4 152 300 112 332.6 152 376 132 368 188Z" stroke="#0B1A45" stroke-width="28"/>
+      </g>
+      <g fill="#FFB81C">
+        <path d="M232 188 224 132 267.4 152 300 112 332.6 152 376 132 368 188Z" stroke="#FFB81C" stroke-width="14"/>
+        <circle cx="224" cy="132" r="13"/><circle cx="300" cy="112" r="13"/><circle cx="376" cy="132" r="13"/>
+      </g>`;
 const LOGO_PICTURE = `<g transform="rotate(-5 256 303)">
     <rect x="112" y="172" width="288" height="262" rx="62.9" fill="#FFB81C"/>
     <rect x="148" y="208" width="216" height="190" rx="32.3" fill="#FFFFFF"/>
@@ -60,14 +68,7 @@ const LOGO_PICTURE = `<g transform="rotate(-5 256 303)">
       <path d="M133.4 193.4 155.5 215.5M378.6 193.4 356.5 215.5M133.4 412.6 155.5 390.5M378.6 412.6 356.5 390.5"/>
     </g>
     <g transform="rotate(11 300 188)" stroke-linejoin="round">
-      <g fill="#0B1A45">
-        <circle cx="224" cy="132" r="20"/><circle cx="300" cy="112" r="20"/><circle cx="376" cy="132" r="20"/>
-        <path d="M232 188 224 132 267.4 152 300 112 332.6 152 376 132 368 188Z" stroke="#0B1A45" stroke-width="28"/>
-      </g>
-      <g fill="#FFB81C">
-        <path d="M232 188 224 132 267.4 152 300 112 332.6 152 376 132 368 188Z" stroke="#FFB81C" stroke-width="14"/>
-        <circle cx="224" cy="132" r="13"/><circle cx="300" cy="112" r="13"/><circle cx="376" cy="132" r="13"/>
-      </g>
+      ${LOGO_CROWN}
     </g>
   </g>`;
 
@@ -80,6 +81,9 @@ export function logoMark(size = 40, { tile = false } = {}) {
     : ["102 85 308 360", Math.round((size * 308) / 360), ""];
   return raw(`<svg class="logo-mark" width="${width}" height="${size}" viewBox="${box}" aria-hidden="true">${back}${LOGO_PICTURE}</svg>`);
 }
+
+// The logo's crown alone, standing straight: a shared video's ending puts it on the picture (lib/ending.js).
+export const crownMark = (width) => raw(`<svg width="${width}" height="${Math.round((width * 110) / 192)}" viewBox="204 92 192 110" stroke-linejoin="round">${LOGO_CROWN}</svg>`);
 
 // The game's name in its title colors: Picture in white, Playoff in yellow (the scoreboard amber). Each word is a
 // span of its own, so Home's big title can stack them.
